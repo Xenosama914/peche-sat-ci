@@ -1,11 +1,14 @@
 import { useEffect, useState } from "react";
-import { CircleNotch, Waves } from "@phosphor-icons/react";
+import { CircleNotch, StackSimple, Waves, X } from "@phosphor-icons/react";
 
 import { listerZones, obtenirConfianceZones, obtenirScore } from "@/api/client";
 import { mesure } from "@/lib/format";
+import { enPhraseVocale } from "@/lib/vocal";
 import Reveal from "@/components/Reveal";
+import BoutonEcoute from "@/components/BoutonEcoute";
 import DecisionBadge from "@/components/DecisionBadge";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   Table,
   TableBody,
@@ -14,6 +17,14 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+
+const COULEUR_CODE = { PARTEZ: "V", ATTENDEZ: "O", EVITEZ: "R" };
+
+function smsCode(s) {
+  return `PECHE-SAT: ${s.distance_cote_km ?? "?"} ${s.direction_cote ?? "?"} ${
+    COULEUR_CODE[s.decision] ?? "-"
+  }`;
+}
 
 // Indice de confiance terrain : part pondérée de bons retours pêcheurs sur la
 // zone (30-45 j). Ce n'est pas un modèle, c'est l'agrégation des réponses SMS.
@@ -42,11 +53,112 @@ function JaugeConfiance({ indice, retours }) {
   );
 }
 
+// Panneau de détail d'une zone sondée : la lecture fusionnée en entier, plus une
+// grande jauge d'indice de confiance terrain.
+function PanneauDetailZone({ zone, score, conf, onFermer }) {
+  const indice = conf?.indice_confiance ?? 0;
+  const retours = conf?.retours ?? 0;
+  const jeton =
+    indice >= 60
+      ? "var(--statut-partez)"
+      : indice >= 30
+        ? "var(--statut-attendez)"
+        : "var(--statut-evitez)";
+
+  return (
+    <Card>
+      <CardContent className="space-y-5 p-5">
+        <div className="flex items-start justify-between gap-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <h3 className="text-[1.1rem]">{zone.libelle}</h3>
+            <DecisionBadge valeur={score.decision} taille="sm" />
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-secondary/60 px-2 py-1 font-mono text-[0.62rem] tracking-[0.06em] text-muted-foreground uppercase">
+              <StackSimple size={12} weight="bold" />
+              Fusion multi-source
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={onFermer}
+            className="text-muted-foreground hover:text-foreground"
+            aria-label="Fermer le détail"
+          >
+            <X size={16} />
+          </button>
+        </div>
+
+        <div className="grid gap-6 md:grid-cols-[1fr_auto]">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
+            {[
+              ["Score", `${score.score} / 100`],
+              ["Chlorophylle", mesure(score.chlorophylle_mg_m3, "mg/m³", 2)],
+              ["Température", mesure(score.sst_celsius, "°C", 1)],
+              ["Vent", mesure(score.vent_m_s, "m/s", 1)],
+              ["Front thermique", score.front_thermique || "--"],
+              [
+                "Fond (bathymétrie)",
+                score.profondeur_m == null
+                  ? "--"
+                  : `${mesure(score.profondeur_m, "m", 0)} · ${score.sur_plateau || ""}`,
+              ],
+              ["Depuis la côte", `${score.distance_cote_km ?? "?"} km ${score.direction_cote ?? ""}`],
+              ["SMS codé", smsCode(score)],
+            ].map(([k, v]) => (
+              <div key={k}>
+                <p className="font-mono text-[0.6rem] tracking-[0.1em] text-muted-foreground uppercase">
+                  {k}
+                </p>
+                <p className="mt-1 font-mono text-[0.86rem] tabular-nums">{v}</p>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-border p-4">
+            <p className="font-mono text-[0.58rem] tracking-[0.1em] text-muted-foreground uppercase">
+              Indice de confiance terrain
+            </p>
+            <div
+              className="text-[2.4rem] leading-none font-semibold tabular-nums"
+              style={{ color: retours ? jeton : "var(--muted-foreground)" }}
+            >
+              {retours ? indice : "--"}
+            </div>
+            <div className="h-1.5 w-28 overflow-hidden rounded-full bg-secondary">
+              <div
+                className="h-full rounded-full"
+                style={{ width: `${retours ? indice : 0}%`, background: jeton }}
+              />
+            </div>
+            <p className="text-center text-[0.68rem] text-muted-foreground">
+              {retours
+                ? `${retours} retour${retours > 1 ? "s" : ""} pêcheur pondéré${
+                    retours > 1 ? "s" : ""
+                  } par la récence`
+                : "aucun retour pêcheur sur cette zone"}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
+          <BoutonEcoute
+            texte={enPhraseVocale(`Pêche-Sat CI. ${score.zone}. ${score.decision}. ${score.message}`)}
+            size="sm"
+          />
+          <span className="font-mono text-[0.7rem] text-muted-foreground">
+            « {score.message} »
+          </span>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 export default function SortiesReco() {
   const [zones, setZones] = useState(null);
   const [erreurZones, setErreurZones] = useState(null);
   const [resultats, setResultats] = useState({}); // cle -> {chargement, score, erreur}
   const [confiance, setConfiance] = useState({}); // cle -> {indice_confiance, retours}
+  const [detailCle, setDetailCle] = useState(null);
   const [toutEnCours, setToutEnCours] = useState(false);
 
   useEffect(() => {
@@ -65,6 +177,7 @@ export default function SortiesReco() {
     try {
       const score = await obtenirScore(zone.latitude, zone.longitude, zone.libelle);
       setResultats((r) => ({ ...r, [zone.cle]: { score } }));
+      setDetailCle(zone.cle);
       return score;
     } catch (err) {
       setResultats((r) => ({
@@ -143,7 +256,12 @@ export default function SortiesReco() {
                   const etat = resultats[zone.cle] || {};
                   const s = etat.score;
                   return (
-                    <TableRow key={zone.cle}>
+                    <TableRow
+                      key={zone.cle}
+                      onClick={() => s && setDetailCle(zone.cle)}
+                      data-state={detailCle === zone.cle ? "selected" : undefined}
+                      className={s ? "cursor-pointer" : undefined}
+                    >
                       <TableCell className="font-medium text-foreground">
                         {zone.libelle}
                       </TableCell>
@@ -198,6 +316,17 @@ export default function SortiesReco() {
           </div>
         )}
       </Reveal>
+
+      {zones && detailCle && resultats[detailCle]?.score && (
+        <Reveal delay={0.05}>
+          <PanneauDetailZone
+            zone={zones.find((z) => z.cle === detailCle)}
+            score={resultats[detailCle].score}
+            conf={confiance[detailCle]}
+            onFermer={() => setDetailCle(null)}
+          />
+        </Reveal>
+      )}
 
       <Reveal delay={0.1}>
         <p className="font-mono text-[0.7rem] leading-relaxed text-muted-foreground">

@@ -4,6 +4,7 @@ import tempfile
 
 import ee
 
+from app import zones as zones_mod
 from app.config import GEE_SERVICE_ACCOUNT, GEE_KEY_FILE, GEE_KEY_JSON
 
 _initialized = False
@@ -165,7 +166,7 @@ def calculer_score(latitude: float, longitude: float, zone: str) -> dict:
     def _vers_date(ms):
         return datetime.datetime.fromtimestamp(ms / 1000, datetime.timezone.utc).date().isoformat() if ms else None
 
-    return _decider(
+    resultat = _decider(
         zone,
         latitude,
         longitude,
@@ -176,6 +177,10 @@ def calculer_score(latitude: float, longitude: float, zone: str) -> dict:
         gradient_sst=gradient_sst,
         donnees_du=_vers_date(date_chla),
     ) | {"sst_du": _vers_date(date_sst)}
+
+    # Distance et cap depuis la cote : servent au SMS code ("8 SO V").
+    distance_km, direction, _ = zones_mod.cap_distance_depuis_cote(latitude, longitude)
+    return resultat | {"distance_cote_km": distance_km, "direction_cote": direction}
 
 
 def _bonus_plateau(profondeur):

@@ -24,6 +24,22 @@ DECISION_PAR_LANGUE = {
 }
 
 
+# SMS code : ultra-court, pour un pecheur qui ne lit pas couramment. Un tiers
+# lui apprend une fois la grille (distance en km, cap sur 8 points, couleur) et
+# il la reconnait ensuite d'un coup d'oeil.
+#   "PECHE-SAT: 8 SO V"  ->  8 km au sud-ouest, feu vert.
+# On ecrit "PECHE-SAT" sans accent : le circonflexe ferait basculer le SMS en
+# UCS-2 (70 caracteres, plus cher). En GSM-7 le message tient large en 1 segment.
+COULEUR_CODE = {"PARTEZ": "V", "ATTENDEZ": "O", "EVITEZ": "R"}
+
+
+def construire_message_code(decision: str, distance_km: int | None, direction: str | None) -> str:
+    coul = COULEUR_CODE.get(decision, "-")
+    dist = "?" if distance_km is None else str(distance_km)
+    direction = direction or "?"
+    return f"PECHE-SAT: {dist} {direction} {coul}"
+
+
 def construire_message(decision: str, zone: str, message_score: str, langue: str = "francais") -> str:
     table = DECISION_PAR_LANGUE.get(langue, DECISION_PAR_LANGUE["francais"])
     mot = table.get(decision, decision)

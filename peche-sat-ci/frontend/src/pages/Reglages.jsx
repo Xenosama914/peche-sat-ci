@@ -34,6 +34,11 @@ const LANGUES = [
   { valeur: "fante", libelle: "Fanté (à valider par un locuteur)" },
 ];
 
+const FORMATS = [
+  { valeur: "complet", libelle: "Complet (phrase, ~160 caractères)" },
+  { valeur: "code", libelle: "Codé court (« 8 SO V », < 30 caractères)" },
+];
+
 function Bascule({ actif, onChange, id }) {
   return (
     <button
@@ -57,6 +62,7 @@ function Bascule({ actif, onChange, id }) {
 
 function CanalMessage() {
   const [langue, setLangue] = useState("francais");
+  const [format, setFormat] = useState("complet");
   const [vocal, setVocal] = useState(false);
   const [chargement, setChargement] = useState(true);
   const [envoi, setEnvoi] = useState(false);
@@ -65,6 +71,7 @@ function CanalMessage() {
     obtenirParametres()
       .then((p) => {
         setLangue(p.langue_sms);
+        setFormat(p.format_sms);
         setVocal(p.canal === "voix");
       })
       .catch(() => {})
@@ -76,13 +83,15 @@ function CanalMessage() {
     try {
       const p = await enregistrerParametres({
         langue_sms: langue,
+        format_sms: format,
         canal: vocal ? "voix" : "sms",
       });
       setLangue(p.langue_sms);
+      setFormat(p.format_sms);
       setVocal(p.canal === "voix");
       toast.success("Réglage enregistré", {
-        description: `L'envoi matinal partira en ${
-          p.canal === "voix" ? "vocal (IVR)" : "SMS"
+        description: `Envoi en ${p.canal === "voix" ? "vocal (IVR)" : "SMS"}, format ${
+          p.format_sms
         }, langue ${p.langue_sms}.`,
       });
     } catch {
@@ -122,6 +131,28 @@ function CanalMessage() {
             <p className="text-[0.72rem] text-muted-foreground">
               Nouchi : français simplifié, non ambigu. Fanté : le corps reste en
               français tant qu'un locuteur n'a pas validé les formulations.
+            </p>
+          </div>
+
+          <div className="grid gap-2">
+            <label className="etiquette" htmlFor="format-sms">
+              Format du message
+            </label>
+            <Select value={format} onValueChange={setFormat} disabled={chargement}>
+              <SelectTrigger id="format-sms" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {FORMATS.map((f) => (
+                  <SelectItem key={f.valeur} value={f.valeur}>
+                    {f.libelle}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <p className="text-[0.72rem] text-muted-foreground">
+              Codé : « PECHE-SAT: 8 SO V » — 8 km au sud-ouest, feu vert. Une
+              grille apprise une fois, lisible d'un coup d'œil.
             </p>
           </div>
 

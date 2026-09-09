@@ -31,7 +31,12 @@ from app.database import get_db
 from app.gee_service import calculer_score
 from app.models import Alerte, Pecheur
 from app.routers.parametres import lire_parametres
-from app.sms_service import construire_message, envoyer_alerte, envoyer_voix
+from app.sms_service import (
+    construire_message,
+    construire_message_code,
+    envoyer_alerte,
+    envoyer_voix,
+)
 
 router = APIRouter(prefix="/api/cron", tags=["cron"])
 
@@ -71,6 +76,7 @@ def envoi_matinal(
     reglages = lire_parametres(db)
     langue = reglages["langue_sms"]
     canal = reglages["canal"]
+    format_sms = reglages["format_sms"]
 
     pecheurs = db.query(Pecheur).filter(Pecheur.statut == "actif").all()
     if not pecheurs:
@@ -126,7 +132,12 @@ def envoi_matinal(
             )
             continue
 
-        texte = construire_message(score["decision"], score["zone"], score["message"], langue)
+        if format_sms == "code":
+            texte = construire_message_code(
+                score["decision"], score.get("distance_cote_km"), score.get("direction_cote")
+            )
+        else:
+            texte = construire_message(score["decision"], score["zone"], score["message"], langue)
         envoyes_zone = 0
         ignores_zone = 0
 
@@ -187,6 +198,7 @@ def envoi_matinal(
         "simulation": simulation,
         "canal": canal,
         "langue": langue,
+        "format_sms": format_sms,
         "horodatage": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "pecheurs_actifs": len(pecheurs),
         "zones": rapport_zones,

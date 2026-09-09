@@ -2,6 +2,8 @@ import { useState } from "react";
 import { CheckCircle, ChatDots, CircleNotch, PaperPlaneTilt } from "@phosphor-icons/react";
 
 import { envoyerAlerteSms } from "@/api/client";
+import { enPhraseVocale } from "@/lib/vocal";
+import BoutonEcoute from "@/components/BoutonEcoute";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -49,10 +51,13 @@ export default function EnvoiSMS({ pecheur, point }) {
           )}
         </p>
 
-        <Button onClick={handleEnvoyer} disabled={!pret || envoi}>
-          {envoi ? <CircleNotch className="animate-spin" /> : <PaperPlaneTilt />}
-          Envoyer l'alerte
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={handleEnvoyer} disabled={!pret || envoi}>
+            {envoi ? <CircleNotch className="animate-spin" /> : <PaperPlaneTilt />}
+            Envoyer l'alerte
+          </Button>
+          {resultat && <BoutonEcoute texte={enPhraseVocale(resultat.message)} />}
+        </div>
 
         {resultat && (
           <div

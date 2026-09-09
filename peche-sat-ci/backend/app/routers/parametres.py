@@ -14,7 +14,7 @@ from app.schemas import ParametresIn, ParametresOut
 
 router = APIRouter(prefix="/api/parametres", tags=["parametres"])
 
-DEFAUTS = {"langue_sms": "francais", "canal": "sms"}
+DEFAUTS = {"langue_sms": "francais", "canal": "sms", "format_sms": "complet"}
 
 
 def lire_parametres(db: Session) -> dict:

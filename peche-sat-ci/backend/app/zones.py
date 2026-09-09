@@ -9,6 +9,7 @@ les pixels terrestres, et un point pris sur la plage renvoie systematiquement
 "DONNEES INDISPONIBLES".
 """
 
+import math
 import unicodedata
 
 # nom canonique -> (latitude, longitude, libelle affiche)
@@ -21,6 +22,20 @@ ZONES = {
     "sassandra": (4.83, -6.09, "Sassandra"),
     "san-pedro": (4.62, -6.63, "San Pedro"),
     "tabou": (4.30, -7.36, "Tabou"),
+}
+
+# Point de debarquement approximatif sur la cote, en regard de chaque zone.
+# Sert uniquement a formuler le SMS code (distance + cap vers le point vise) ;
+# jamais interroge par le satellite.
+COTE = {
+    "abidjan": (5.25, -3.96),
+    "assinie": (5.13, -3.28),
+    "jacqueville": (5.20, -4.41),
+    "grand-lahou": (5.14, -5.02),
+    "fresco": (5.10, -5.57),
+    "sassandra": (4.95, -6.08),
+    "san-pedro": (4.75, -6.64),
+    "tabou": (4.42, -7.35),
 }
 
 ZONE_PAR_DEFAUT = "abidjan"
@@ -88,6 +103,41 @@ def resoudre(nom: str | None) -> tuple[str, float, float, str, bool]:
 
     lat, lon, libelle = ZONES[ZONE_PAR_DEFAUT]
     return ZONE_PAR_DEFAUT, lat, lon, libelle, False
+
+
+_CARDINAUX = ["N", "NE", "E", "SE", "S", "SO", "O", "NO"]
+
+
+def _distance_km(lat1, lon1, lat2, lon2) -> float:
+    """Distance grand-cercle, formule de haversine."""
+    r = 6371.0
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dp = math.radians(lat2 - lat1)
+    dl = math.radians(lon2 - lon1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return 2 * r * math.asin(math.sqrt(a))
+
+
+def _cap(lat1, lon1, lat2, lon2) -> str:
+    """Cap initial de (1) vers (2), ramene a un point cardinal sur 8 : N, NE, ... NO."""
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dl = math.radians(lon2 - lon1)
+    y = math.sin(dl) * math.cos(p2)
+    x = math.cos(p1) * math.sin(p2) - math.sin(p1) * math.cos(p2) * math.cos(dl)
+    angle = (math.degrees(math.atan2(y, x)) + 360) % 360
+    return _CARDINAUX[round(angle / 45) % 8]
+
+
+def cap_distance_depuis_cote(latitude: float, longitude: float) -> tuple[int, str, str]:
+    """Depuis le point de debarquement le plus proche, distance (km, arrondie) et
+    cap cardinal vers (latitude, longitude). Sert au SMS code."""
+    proche = min(
+        COTE.items(),
+        key=lambda kv: _distance_km(kv[1][0], kv[1][1], latitude, longitude),
+    )
+    cle, (clat, clon) = proche
+    dist = _distance_km(clat, clon, latitude, longitude)
+    return round(dist), _cap(clat, clon, latitude, longitude), ZONES[cle][2]
 
 
 def liste_zones() -> list[dict]:

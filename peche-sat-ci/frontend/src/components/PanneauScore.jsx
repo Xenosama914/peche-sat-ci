@@ -2,8 +2,14 @@ import { CloudFog, StackSimple, Warning } from "@phosphor-icons/react";
 
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
+import BoutonEcoute from "@/components/BoutonEcoute";
 import DecisionBadge from "@/components/DecisionBadge";
 import { mesure, joursDepuis } from "@/lib/format";
+
+function phraseVocale(score) {
+  if (!score) return "";
+  return `Pêche-Sat CI. ${score.zone}. ${score.decision}. ${score.message}`;
+}
 
 const SEUIL_ANCIEN_JOURS = 30;
 
@@ -72,6 +78,8 @@ export default function PanneauScore({ score, chargement, erreur }) {
             </div>
 
             <p className="text-sm text-muted-foreground">{score.message}</p>
+
+            <BoutonEcoute texte={phraseVocale(score)} size="sm" />
 
             {score.couche_optique === false && (
               <div className="alerte alerte-attente">

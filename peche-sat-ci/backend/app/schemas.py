@@ -39,6 +39,9 @@ class ScoreOut(BaseModel):
     sur_plateau: str | None = None
     front_thermique: str | None = None
     couche_optique: bool = True
+    # Pour le SMS code : distance (km) et cap cardinal depuis la cote la plus proche.
+    distance_cote_km: int | None = None
+    direction_cote: str | None = None
     donnees_du: str | None
     sst_du: str | None = None
     message: str
@@ -88,11 +91,13 @@ class SMSEntrantOut(BaseModel):
 class ParametresOut(BaseModel):
     langue_sms: str
     canal: str
+    format_sms: str
 
 
 class ParametresIn(BaseModel):
     langue_sms: str = Field(pattern="^(francais|nouchi|fante)$")
     canal: str = Field(pattern="^(sms|voix)$")
+    format_sms: str = Field(pattern="^(complet|code)$")
 
 
 class RetoursInbound(BaseModel):
