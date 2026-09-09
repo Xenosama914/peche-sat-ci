@@ -1,0 +1,94 @@
+import { Warning } from "@phosphor-icons/react";
+
+import { Card, CardContent } from "@/components/ui/card";
+import { Separator } from "@/components/ui/separator";
+import DecisionBadge from "@/components/DecisionBadge";
+import { mesure, joursDepuis } from "@/lib/format";
+
+const SEUIL_ANCIEN_JOURS = 30;
+
+function Ligne({ libelle, valeur }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3 py-2">
+      <span className="font-mono text-[0.68rem] tracking-[0.08em] text-muted-foreground uppercase">
+        {libelle}
+      </span>
+      <span className="font-mono text-[0.9rem] tabular-nums">{valeur}</span>
+    </div>
+  );
+}
+
+// Le résultat d'une lecture de la mer. Placeholder, chargement et résultat :
+// les trois états sont ici, aucun n'est laissé au hasard.
+export default function PanneauScore({ score, chargement, erreur }) {
+  const ageChlA = score ? joursDepuis(score.donnees_du) : null;
+  const chlADepassee = ageChlA != null && ageChlA > SEUIL_ANCIEN_JOURS;
+
+  return (
+    <Card>
+      <CardContent className="p-5">
+        <p className="font-mono text-[0.7rem] tracking-[0.14em] text-muted-foreground uppercase">
+          Résultat
+        </p>
+
+        {erreur && (
+          <p className="alerte alerte-erreur mt-3">{erreur}</p>
+        )}
+
+        {!erreur && chargement && (
+          <div className="mt-4 space-y-3">
+            <div className="h-6 w-28 animate-pulse rounded bg-secondary" />
+            <div className="h-12 w-24 animate-pulse rounded bg-secondary" />
+            <div className="h-16 w-full animate-pulse rounded bg-secondary" />
+          </div>
+        )}
+
+        {!erreur && !chargement && !score && (
+          <p className="mt-3 text-sm text-muted-foreground">
+            Aucune zone sondée. Cliquez un point en mer sur la carte, la lecture s'affiche ici.
+          </p>
+        )}
+
+        {!erreur && !chargement && score && (
+          <div className="mt-3 space-y-4">
+            <DecisionBadge valeur={score.decision} />
+
+            <div className="flex items-baseline gap-2">
+              <span className="text-[2.6rem] leading-none font-semibold tabular-nums tracking-[-0.02em]">
+                {score.score}
+              </span>
+              <span className="font-mono text-[0.7rem] tracking-[0.12em] text-muted-foreground">
+                / 100
+              </span>
+            </div>
+
+            <p className="text-sm text-muted-foreground">{score.message}</p>
+
+            <Separator />
+
+            <div className="divide-y divide-border">
+              <Ligne libelle="Chlorophylle" valeur={mesure(score.chlorophylle_mg_m3, "mg/m³", 2)} />
+              <Ligne libelle="Température" valeur={mesure(score.sst_celsius, "°C", 1)} />
+              <Ligne libelle="Vent" valeur={mesure(score.vent_m_s, "m/s", 1)} />
+            </div>
+
+            {chlADepassee && (
+              <div className="alerte alerte-attente">
+                <Warning size={16} className="mt-0.5 shrink-0" />
+                <span>
+                  Chlorophylle ancienne de {ageChlA} jours (capteur non réactualisé depuis
+                  le {score.donnees_du}). Le vent et la température restent à jour.
+                </span>
+              </div>
+            )}
+
+            <div className="space-y-0.5 font-mono text-[0.68rem] tracking-[0.06em] text-muted-foreground uppercase">
+              {score.donnees_du && <p>Chlorophylle : donnée du {score.donnees_du}</p>}
+              {score.sst_du && <p>Température : donnée du {score.sst_du}</p>}
+            </div>
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

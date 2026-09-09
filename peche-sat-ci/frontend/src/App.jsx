@@ -1,21 +1,26 @@
 import { useState } from "react";
 
-import Layout from "./components/Layout";
-import Cooperative from "./pages/Cooperative";
-import EspaceCooperative from "./pages/EspaceCooperative";
-import Pecheurs from "./pages/Pecheurs";
-import TableauDeBord from "./pages/TableauDeBord";
+import Layout from "@/components/Layout";
+import Accueil from "@/pages/Accueil";
+import SortiesReco from "@/pages/SortiesReco";
+import MeteoSecurite from "@/pages/MeteoSecurite";
+import Flotte from "@/pages/Flotte";
+import EspaceCooperative from "@/pages/EspaceCooperative";
+import Reglages from "@/pages/Reglages";
 
 export default function App() {
-  const [page, setPage] = useState("tableau-de-bord");
+  const [page, setPage] = useState("accueil");
+  // La dernière zone sondée sur la carte, partagée avec l'envoi manuel de la Flotte.
   const [score, setScore] = useState(null);
 
   return (
     <Layout page={page} onNavigate={setPage}>
-      {page === "tableau-de-bord" && <TableauDeBord score={score} onScore={setScore} />}
-      {page === "pecheurs" && <Pecheurs score={score} />}
-      {page === "offre" && <Cooperative />}
-      {page === "espace-cooperative" && <EspaceCooperative />}
+      {page === "accueil" && <Accueil score={score} onScore={setScore} />}
+      {page === "sorties" && <SortiesReco />}
+      {page === "meteo" && <MeteoSecurite />}
+      {page === "flotte" && <Flotte score={score} />}
+      {page === "cooperative" && <EspaceCooperative />}
+      {page === "reglages" && <Reglages />}
     </Layout>
   );
 }

@@ -1,19 +1,19 @@
 import { useState } from "react";
-import { CircleMarker, MapContainer, Popup, TileLayer, useMapEvents } from "react-leaflet";
-import { Loader2 } from "lucide-react";
+import {
+  CircleMarker,
+  MapContainer,
+  Popup,
+  TileLayer,
+  useMapEvents,
+} from "react-leaflet";
+import { CircleNotch } from "@phosphor-icons/react";
 
-import { obtenirScore } from "../api/client";
+import { obtenirScore } from "@/api/client";
+import { COULEUR_CARTE } from "@/lib/statut";
 
-// Centré plus au sud que la côte : le geste utile est de cliquer EN MER, donc la
-// mer doit occuper la carte, pas la terre.
-const CENTRE_ABIDJAN = [4.85, -4.6];
-
-const COULEURS = {
-  vert: "#2bc99b",
-  orange: "#e9a83c",
-  rouge: "#e4574c",
-  gris: "#8fa0b8",
-};
+// Centré au sud de la côte : le geste utile est de cliquer EN MER, donc la mer
+// occupe la carte.
+const CENTRE = [4.85, -4.6];
 
 function GestionClic({ onClic }) {
   useMapEvents({
@@ -24,7 +24,7 @@ function GestionClic({ onClic }) {
   return null;
 }
 
-export default function CarteScore({ onScore }) {
+export default function CarteScore({ onScore, hauteur = 440 }) {
   const [point, setPoint] = useState(null);
   const [score, setScore] = useState(null);
   const [chargement, setChargement] = useState(false);
@@ -40,7 +40,7 @@ export default function CarteScore({ onScore }) {
       onScore?.(resultat);
     } catch (err) {
       setErreur(
-        err.response?.data?.detail || "Impossible de contacter le service satellite."
+        err.response?.data?.detail || "Impossible de contacter le service satellite.",
       );
       setScore(null);
     } finally {
@@ -48,44 +48,54 @@ export default function CarteScore({ onScore }) {
     }
   }
 
+  const couleur = score ? COULEUR_CARTE[score.couleur] || COULEUR_CARTE.gris : COULEUR_CARTE.gris;
+
   return (
-    <div className="panneau overflow-hidden">
-      <div className="h-[440px] w-full">
-        <MapContainer center={CENTRE_ABIDJAN} zoom={8} className="h-full w-full">
-          {/* fond de carte sombre : la carte appartient au même monde que le reste */}
+    <div className="overflow-hidden rounded-lg border border-border bg-card">
+      <div style={{ height: hauteur }} className="w-full">
+        <MapContainer center={CENTRE} zoom={8} className="h-full w-full">
+          {/* Fond « Dark Gray Canvas » d'Esri : sombre par nature, sans clé
+              d'API, et il reste discret sous les marqueurs de score. Le fond
+              CARTO « dark_all » utilisé avant exige désormais une clé et se
+              couvre d'un filigrane sans elle. Ordre des axes : {z}/{y}/{x}. */}
           <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, &copy; <a href="https://carto.com/attributions">CARTO</a>'
-            url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
+            attribution='Tuiles &copy; <a href="https://www.esri.com">Esri</a>'
+            url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+            maxZoom={16}
           />
           <GestionClic onClic={handleClic} />
           {point && (
             <CircleMarker
               center={point}
-              radius={11}
+              radius={10}
               pathOptions={{
-                color: score ? COULEURS[score.couleur] : "#8fa0b8",
-                fillColor: score ? COULEURS[score.couleur] : "#8fa0b8",
+                color: couleur,
+                fillColor: couleur,
                 fillOpacity: 0.28,
                 weight: 2.5,
               }}
             >
               <Popup>
-                {chargement && <span className="mono text-xs">Lecture du satellite…</span>}
+                {chargement && (
+                  <span className="font-mono text-xs">Lecture du satellite...</span>
+                )}
                 {score && (
                   <div className="text-sm">
-                    <p className="mono mb-1 text-[0.72rem] tracking-[0.1em]">{score.decision}</p>
-                    <p className="secondaire">{score.message}</p>
+                    <p className="mb-1 font-mono text-[0.72rem] tracking-[0.08em]">
+                      {score.decision}
+                    </p>
+                    <p className="text-muted-foreground">{score.message}</p>
                   </div>
                 )}
-                {erreur && <p className="text-[var(--danger)]">{erreur}</p>}
+                {erreur && <p style={{ color: "var(--destructive)" }}>{erreur}</p>}
               </Popup>
             </CircleMarker>
           )}
         </MapContainer>
       </div>
-      <div className="panneau-tete border-t border-b-0">
-        <span>CLIQUEZ UNE ZONE EN MER POUR LA SONDER</span>
-        {chargement && <Loader2 size={15} className="animate-spin text-[var(--accent)]" />}
+      <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-2.5 font-mono text-[0.7rem] tracking-[0.08em] text-muted-foreground uppercase">
+        <span>Cliquez une zone en mer pour la sonder</span>
+        {chargement && <CircleNotch size={15} className="animate-spin text-primary" />}
       </div>
     </div>
   );

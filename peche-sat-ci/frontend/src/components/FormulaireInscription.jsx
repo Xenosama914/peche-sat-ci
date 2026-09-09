@@ -1,12 +1,17 @@
 import { useState } from "react";
-import { Loader2, UserPlus } from "lucide-react";
+import { CircleNotch, UserPlus } from "@phosphor-icons/react";
+import { toast } from "sonner";
 
-import { inscrirePecheur } from "../api/client";
+import { inscrirePecheur } from "@/api/client";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 const CHAMPS_VIDES = { nom: "", telephone: "", type_pirogue: "", zone_rattachement: "" };
 
-// Les zones connues du moteur. Un pêcheur rattaché à une zone hors de cette liste
-// recevrait la lecture d'une autre mer, donc on propose au lieu de laisser deviner.
+// Zones connues du moteur. Un pêcheur rattaché hors de cette liste recevrait la
+// lecture d'une autre mer, donc on propose au lieu de laisser deviner.
 const ZONES = [
   "Abidjan",
   "Assinie",
@@ -18,12 +23,21 @@ const ZONES = [
   "Tabou",
 ];
 
+function Champ({ id, label, children }) {
+  return (
+    <div className="grid gap-2">
+      <Label htmlFor={id}>{label}</Label>
+      {children}
+    </div>
+  );
+}
+
 export default function FormulaireInscription({ onInscrit }) {
   const [champs, setChamps] = useState(CHAMPS_VIDES);
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState(null);
 
-  function majChamp(cle, valeur) {
+  function maj(cle, valeur) {
     setChamps((c) => ({ ...c, [cle]: valeur }));
   }
 
@@ -34,6 +48,9 @@ export default function FormulaireInscription({ onInscrit }) {
     try {
       const pecheur = await inscrirePecheur(champs);
       setChamps(CHAMPS_VIDES);
+      toast.success(`${pecheur.nom} est inscrit`, {
+        description: "Il recevra son mot au prochain envoi matinal.",
+      });
       onInscrit?.(pecheur);
     } catch (err) {
       setErreur(err.response?.data?.detail || "L'inscription a échoué. Réessayez.");
@@ -43,67 +60,66 @@ export default function FormulaireInscription({ onInscrit }) {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="panneau p-5">
-      <p className="kicker">INSCRIRE UN PÊCHEUR</p>
-      <h2 className="mt-2 mb-4 text-[1.25rem]">Il recevra son mot chaque matin.</h2>
+    <Card>
+      <CardContent className="p-5">
+        <h2 className="text-[1.2rem]">Inscrire un pêcheur</h2>
+        <p className="mt-1 mb-5 text-sm text-muted-foreground">
+          Il recevra son mot chaque matin.
+        </p>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div>
-          <label className="etiquette" htmlFor="p-nom">NOM COMPLET</label>
-          <input
-            id="p-nom"
-            required
-            className="saisie"
-            value={champs.nom}
-            onChange={(e) => majChamp("nom", e.target.value)}
-            placeholder="Kouassi Yao"
-          />
-        </div>
-        <div>
-          <label className="etiquette" htmlFor="p-tel">TÉLÉPHONE</label>
-          <input
-            id="p-tel"
-            required
-            className="saisie"
-            value={champs.telephone}
-            onChange={(e) => majChamp("telephone", e.target.value)}
-            placeholder="+225 07 00 00 00 00"
-          />
-        </div>
-        <div>
-          <label className="etiquette" htmlFor="p-pirogue">TYPE DE PIROGUE</label>
-          <input
-            id="p-pirogue"
-            className="saisie"
-            value={champs.type_pirogue}
-            onChange={(e) => majChamp("type_pirogue", e.target.value)}
-            placeholder="Pirogue motorisée"
-          />
-        </div>
-        <div>
-          <label className="etiquette" htmlFor="p-zone">ZONE DE SORTIE</label>
-          <input
-            id="p-zone"
-            className="saisie"
-            list="zones-connues"
-            value={champs.zone_rattachement}
-            onChange={(e) => majChamp("zone_rattachement", e.target.value)}
-            placeholder="Jacqueville"
-          />
-          <datalist id="zones-connues">
-            {ZONES.map((z) => (
-              <option key={z} value={z} />
-            ))}
-          </datalist>
-        </div>
-      </div>
+        <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Champ id="p-nom" label="Nom complet">
+            <Input
+              id="p-nom"
+              required
+              value={champs.nom}
+              onChange={(e) => maj("nom", e.target.value)}
+              placeholder="Kouassi Yao"
+            />
+          </Champ>
+          <Champ id="p-tel" label="Téléphone">
+            <Input
+              id="p-tel"
+              required
+              inputMode="tel"
+              value={champs.telephone}
+              onChange={(e) => maj("telephone", e.target.value)}
+              placeholder="07 00 00 00 00"
+            />
+          </Champ>
+          <Champ id="p-pirogue" label="Type de pirogue">
+            <Input
+              id="p-pirogue"
+              value={champs.type_pirogue}
+              onChange={(e) => maj("type_pirogue", e.target.value)}
+              placeholder="Pirogue motorisée"
+            />
+          </Champ>
+          <Champ id="p-zone" label="Zone de sortie">
+            <Input
+              id="p-zone"
+              list="zones-connues"
+              value={champs.zone_rattachement}
+              onChange={(e) => maj("zone_rattachement", e.target.value)}
+              placeholder="Jacqueville"
+            />
+            <datalist id="zones-connues">
+              {ZONES.map((z) => (
+                <option key={z} value={z} />
+              ))}
+            </datalist>
+          </Champ>
 
-      {erreur && <p className="alerte alerte-erreur mt-4">{erreur}</p>}
+          {erreur && <p className="alerte alerte-erreur sm:col-span-2">{erreur}</p>}
 
-      <button type="submit" disabled={envoi} className="bouton bouton-go mt-5">
-        {envoi ? <Loader2 size={15} className="animate-spin" /> : <UserPlus size={15} />}
-        Inscrire
-      </button>
-    </form>
+          <div className="sm:col-span-2">
+            <Button type="submit" disabled={envoi}>
+              {envoi ? <CircleNotch className="animate-spin" /> : <UserPlus />}
+              Inscrire
+            </Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
   );
 }

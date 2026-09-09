@@ -4,19 +4,28 @@ const API_BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
 
 const client = axios.create({ baseURL: API_BASE_URL });
 
-export const listerPecheurs = () => client.get("/api/pecheurs").then((r) => r.data);
+// ---- pêcheurs ----
+export const listerPecheurs = () =>
+  client.get("/api/pecheurs").then((r) => r.data);
 
 export const inscrirePecheur = (payload) =>
   client.post("/api/pecheurs", payload).then((r) => r.data);
 
+// ---- lecture de la mer ----
 export const obtenirScore = (latitude, longitude, zone) =>
   client
     .get("/api/score", { params: { latitude, longitude, zone } })
     .then((r) => r.data);
 
+// Zones connues du moteur (nom, libellé, coordonnées au large).
+export const listerZones = () =>
+  client.get("/api/cron/zones").then((r) => r.data);
+
+// ---- SMS ----
 export const envoyerAlerteSms = (payload) =>
   client.post("/api/sms/alerte", payload).then((r) => r.data);
 
+// ---- espace coopérative ----
 const CLE_JETON = "peche-sat-ci.jeton";
 
 export const stockerJeton = (jeton) => localStorage.setItem(CLE_JETON, jeton);

@@ -1,57 +1,75 @@
-import { LayoutDashboard, Users, Building2, LineChart } from "lucide-react";
+import {
+  House,
+  Path,
+  Wind,
+  UsersThree,
+  ChartLine,
+  SlidersHorizontal,
+} from "@phosphor-icons/react";
 
-const ONGLETS = [
-  { id: "tableau-de-bord", label: "Tableau de bord", icon: LayoutDashboard },
-  { id: "pecheurs", label: "Pêcheurs", icon: Users },
-  { id: "offre", label: "Offre", icon: Building2 },
-  { id: "espace-cooperative", label: "Espace Coopérative", icon: LineChart },
+export const ONGLETS = [
+  { id: "accueil", label: "Accueil", icon: House },
+  { id: "sorties", label: "Sorties", icon: Path },
+  { id: "meteo", label: "Météo", icon: Wind },
+  { id: "flotte", label: "Flotte", icon: UsersThree },
+  { id: "cooperative", label: "Coopérative", icon: ChartLine },
+  { id: "reglages", label: "Réglages", icon: SlidersHorizontal },
 ];
 
-// La même marque que la vitrine : l'horizon et le satellite au-dessus.
 function Marque() {
   return (
-    <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true" className="shrink-0">
-      <rect width="32" height="32" rx="7" fill="#0e1a2b" />
-      <path d="M3.5 24.5a12.5 12.5 0 0 1 25 0" fill="none" stroke="#2bc99b" strokeWidth="2.4" />
-      <circle cx="16" cy="9" r="3.1" fill="#2bc99b" />
+    <svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true" className="shrink-0">
+      <rect width="32" height="32" rx="7" fill="var(--card)" stroke="var(--border)" />
+      <path
+        d="M4 24a12 12 0 0 1 24 0"
+        fill="none"
+        stroke="var(--primary)"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+      <circle cx="16" cy="9.5" r="3" fill="var(--primary)" />
     </svg>
   );
 }
 
 export default function Layout({ page, onNavigate, children }) {
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-30 border-b border-[var(--line)] bg-[rgba(6,13,24,0.92)] backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
-          <div className="mono flex items-center gap-2 text-[0.8rem] tracking-[0.1em] whitespace-nowrap">
+    <div className="min-h-[100dvh]">
+      <header className="sticky top-0 z-30 border-b border-border bg-background/85 backdrop-blur-md">
+        <div className="mx-auto flex h-[68px] max-w-6xl items-center gap-4 px-4">
+          <div className="flex items-center gap-2 font-mono text-[0.78rem] tracking-[0.08em] whitespace-nowrap">
             <Marque />
-            PÊCHE-SAT CI
+            <span className="hidden sm:inline">PÊCHE-SAT CI</span>
           </div>
-          <nav className="flex flex-wrap gap-1.5">
+
+          <nav className="ml-auto flex items-center gap-1 overflow-x-auto">
             {ONGLETS.map(({ id, label, icon: Icon }) => {
               const actif = page === id;
               return (
                 <button
                   key={id}
+                  type="button"
                   onClick={() => onNavigate(id)}
                   aria-current={actif ? "page" : undefined}
-                  className={`mono flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-[0.74rem] tracking-[0.06em] transition-colors ${
+                  className={`flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 font-mono text-[0.74rem] tracking-[0.03em] transition-colors ${
                     actif
-                      ? "border border-[rgba(43,201,155,0.42)] bg-[rgba(9,32,26,0.7)] text-[var(--accent)]"
-                      : "border border-transparent text-[var(--text-secondary)] hover:border-[var(--panel-edge)] hover:text-[var(--text-primary)]"
+                      ? "bg-secondary text-foreground"
+                      : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
                   }`}
                 >
-                  <Icon size={14} />
-                  {label}
+                  <Icon size={16} weight={actif ? "fill" : "regular"} />
+                  <span className="hidden md:inline">{label}</span>
                 </button>
               );
             })}
           </nav>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-7">{children}</main>
-      <footer className="mx-auto max-w-6xl px-4 pb-8">
-        <p className="discret border-t border-[var(--line)] pt-4">
+
+      <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
+
+      <footer className="mx-auto max-w-6xl px-4 pb-10">
+        <p className="border-t border-border pt-4 font-mono text-[0.7rem] leading-relaxed text-muted-foreground">
           Données publiques MODIS-Aqua (NASA), NOAA OISST, NOAA GFS. Les seuils sont un
           indicateur calibré à dire d'expert, pas une promesse de prise.
         </p>

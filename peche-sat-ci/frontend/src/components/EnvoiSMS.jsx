@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { CheckCircle2, Loader2, MessageSquareWarning, Send } from "lucide-react";
+import { CheckCircle, ChatDots, CircleNotch, PaperPlaneTilt } from "@phosphor-icons/react";
 
-import { envoyerAlerteSms } from "../api/client";
+import { envoyerAlerteSms } from "@/api/client";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 
 export default function EnvoiSMS({ pecheur, point }) {
   const [envoi, setEnvoi] = useState(false);
@@ -30,53 +32,59 @@ export default function EnvoiSMS({ pecheur, point }) {
   }
 
   return (
-    <div className="panneau p-5">
-      <p className="kicker">ENVOI MANUEL</p>
-      <h2 className="mt-2 mb-3 text-[1.25rem]">Prévenir un pêcheur maintenant.</h2>
+    <Card>
+      <CardContent className="p-5">
+        <h2 className="text-[1.2rem]">Prévenir un pêcheur maintenant</h2>
 
-      <p className="secondaire mb-4 text-sm">
-        {pret ? (
-          <>
-            Le message partira vers <span className="text-[var(--text-primary)]">{pecheur.nom}</span>{" "}
-            au <span className="mono text-[0.85rem]">{pecheur.telephone}</span>, pour la zone
-            sondée sur la carte.
-          </>
-        ) : (
-          "Choisissez un pêcheur dans la liste, puis sondez un point sur la carte du tableau de bord. L'envoi matinal, lui, part tout seul chaque matin."
-        )}
-      </p>
-
-      <button onClick={handleEnvoyer} disabled={!pret || envoi} className="bouton bouton-go">
-        {envoi ? <Loader2 size={15} className="animate-spin" /> : <Send size={15} />}
-        Envoyer l'alerte
-      </button>
-
-      {resultat && (
-        <div
-          className={`alerte mt-4 ${
-            resultat.statut === "envoye" ? "alerte-ok" : "alerte-attente"
-          }`}
-        >
-          {resultat.statut === "envoye" ? (
-            <CheckCircle2 size={15} className="mt-0.5 shrink-0" />
+        <p className="mt-2 mb-4 text-sm text-muted-foreground">
+          {pret ? (
+            <>
+              Le message partira vers{" "}
+              <span className="text-foreground">{pecheur.nom}</span> au{" "}
+              <span className="font-mono text-[0.85rem]">{pecheur.telephone}</span>, pour la
+              zone sondée sur la carte d'accueil.
+            </>
           ) : (
-            <MessageSquareWarning size={15} className="mt-0.5 shrink-0" />
+            "Choisissez un pêcheur dans la liste, puis sondez un point sur la carte d'accueil. L'envoi matinal, lui, part seul chaque matin."
           )}
-          <div>
-            <p className="mono text-[0.72rem] tracking-[0.1em]">
-              {resultat.statut === "envoye" ? "SMS ENVOYÉ" : "SIMULATION, MODE BAC À SABLE"}
-            </p>
-            <p className="mt-2 text-sm">« {resultat.message} »</p>
-            <p className="discret mt-2">{resultat.detail}</p>
-            {resultat.statut === "envoye" && (
-              <p className="discret mt-1">
-                ID {resultat.message_id} — COÛT {resultat.cout}
-              </p>
+        </p>
+
+        <Button onClick={handleEnvoyer} disabled={!pret || envoi}>
+          {envoi ? <CircleNotch className="animate-spin" /> : <PaperPlaneTilt />}
+          Envoyer l'alerte
+        </Button>
+
+        {resultat && (
+          <div
+            className={`alerte mt-4 ${
+              resultat.statut === "envoye" ? "alerte-ok" : "alerte-attente"
+            }`}
+          >
+            {resultat.statut === "envoye" ? (
+              <CheckCircle size={16} className="mt-0.5 shrink-0" weight="fill" />
+            ) : (
+              <ChatDots size={16} className="mt-0.5 shrink-0" weight="fill" />
             )}
+            <div>
+              <p className="font-mono text-[0.7rem] tracking-[0.08em] uppercase">
+                {resultat.statut === "envoye"
+                  ? "SMS envoyé"
+                  : "Simulation, mode bac à sable"}
+              </p>
+              <p className="mt-2 text-sm">« {resultat.message} »</p>
+              <p className="mt-2 font-mono text-[0.72rem] text-muted-foreground">
+                {resultat.detail}
+              </p>
+              {resultat.statut === "envoye" && (
+                <p className="mt-1 font-mono text-[0.72rem] text-muted-foreground">
+                  ID {resultat.message_id}, coût {resultat.cout}
+                </p>
+              )}
+            </div>
           </div>
-        </div>
-      )}
-      {erreur && <p className="alerte alerte-erreur mt-4">{erreur}</p>}
-    </div>
+        )}
+        {erreur && <p className="alerte alerte-erreur mt-4">{erreur}</p>}
+      </CardContent>
+    </Card>
   );
 }
