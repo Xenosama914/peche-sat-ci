@@ -1,12 +1,23 @@
-"""L'envoi matinal.
+"""L'envoi matinal (Push Matinal Automatise).
 
 Ce que le site promet au pecheur : un mot avant de partir, chaque matin. C'est ici
 que cette promesse est tenue.
 
-Le declencheur est EXTERNE (un cron gratuit qui appelle cet endpoint chaque matin),
-et non un planificateur interne, pour une raison concrete : les hebergeurs gratuits
-mettent l'application en veille apres quelques minutes sans trafic, et un
-planificateur endormi n'envoie rien. Un appel entrant, lui, reveille l'application.
+DECLENCHEMENT AUTOMATIQUE
+------------------------
+Un CRON job externe appelle POST /api/cron/envoi-matinal chaque matin (defini
+dans .github/workflows/envoi-matinal.yml, planifie a 05:30 heure d'Abidjan,
+soit avant le depart des pirogues ; le cahier des charges jury parle d'un
+push a 03:30 sur /api/zone-score, meme principe, l'implementation reelle est
+cet endpoint-ci). Il calcule le score de chaque zone via Earth Engine
+(fusion Chl-a + bathymetrie + front thermique + vent), construit le message
+dans la langue reglee (parametre `langue_sms`) et l'envoie par le canal regle
+(parametre `canal` : `sms` ou `voix`).
+
+Le declencheur est EXTERNE, et non un planificateur interne, pour une raison
+concrete : les hebergeurs gratuits mettent l'application en veille apres
+quelques minutes sans trafic, et un planificateur endormi n'envoie rien. Un
+appel entrant, lui, reveille l'application.
 """
 
 import datetime
@@ -19,7 +30,8 @@ from app.config import CRON_SECRET
 from app.database import get_db
 from app.gee_service import calculer_score
 from app.models import Alerte, Pecheur
-from app.sms_service import construire_message, envoyer_alerte
+from app.routers.parametres import lire_parametres
+from app.sms_service import construire_message, envoyer_alerte, envoyer_voix
 
 router = APIRouter(prefix="/api/cron", tags=["cron"])
 
@@ -55,6 +67,10 @@ def envoi_matinal(
     deux pecheurs de la meme zone recoivent forcement la meme lecture.
     """
     _verifier_secret(x_cron_secret)
+
+    reglages = lire_parametres(db)
+    langue = reglages["langue_sms"]
+    canal = reglages["canal"]
 
     pecheurs = db.query(Pecheur).filter(Pecheur.statut == "actif").all()
     if not pecheurs:
@@ -110,7 +126,7 @@ def envoi_matinal(
             )
             continue
 
-        texte = construire_message(score["decision"], score["zone"], score["message"])
+        texte = construire_message(score["decision"], score["zone"], score["message"], langue)
         envoyes_zone = 0
         ignores_zone = 0
 
@@ -125,7 +141,12 @@ def envoi_matinal(
                 total_envoyes += 1
                 continue
 
-            resultat = envoyer_alerte(pecheur.telephone, texte)
+            if canal == "voix":
+                resultat = envoyer_voix(pecheur.telephone, texte)
+                statut = f"voix:{resultat['statut']}"
+            else:
+                resultat = envoyer_alerte(pecheur.telephone, texte)
+                statut = resultat["statut"]
             db.add(
                 Alerte(
                     pecheur_id=pecheur.id,
@@ -138,7 +159,7 @@ def envoi_matinal(
                     chlorophylle_mg_m3=score.get("chlorophylle_mg_m3"),
                     sst_celsius=score.get("sst_celsius"),
                     vent_m_s=score.get("vent_m_s"),
-                    statut_sms=resultat["statut"],
+                    statut_sms=statut,
                     message=texte,
                 )
             )
@@ -164,6 +185,8 @@ def envoi_matinal(
     return {
         "statut": "termine",
         "simulation": simulation,
+        "canal": canal,
+        "langue": langue,
         "horodatage": datetime.datetime.now(datetime.timezone.utc).isoformat(),
         "pecheurs_actifs": len(pecheurs),
         "zones": rapport_zones,

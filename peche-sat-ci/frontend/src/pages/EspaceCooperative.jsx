@@ -130,6 +130,51 @@ function Tuile({ label, valeur, note }) {
   );
 }
 
+// Les réponses des pêcheurs par SMS entrant (1 / 2 / 3), 30 derniers jours.
+// C'est la seule vérité terrain du service.
+function RetoursPecheurs({ retours }) {
+  const r = retours || { beaucoup: 0, moyen: 0, rien: 0, total: 0 };
+  const lignes = [
+    { code: "1", libelle: "Beaucoup de poisson", valeur: r.beaucoup, jeton: "var(--statut-partez)" },
+    { code: "2", libelle: "Prise moyenne", valeur: r.moyen, jeton: "var(--statut-attendez)" },
+    { code: "3", libelle: "Rien", valeur: r.rien, jeton: "var(--statut-evitez)" },
+  ];
+  return (
+    <Card>
+      <CardContent className="p-5">
+        <div className="flex items-baseline justify-between">
+          <h3 className="text-[1.05rem]">Retours pêcheurs (SMS entrant)</h3>
+          <span className="font-mono text-[0.72rem] text-muted-foreground tabular-nums">
+            {r.total} réponse{r.total > 1 ? "s" : ""} · 30 j
+          </span>
+        </div>
+        <p className="mt-1 mb-4 text-[0.78rem] text-muted-foreground">
+          Le pêcheur répond au message du matin par 1, 2 ou 3.
+        </p>
+        <div className="grid grid-cols-3 gap-3">
+          {lignes.map((l) => (
+            <div key={l.code} className="rounded-md border border-border p-3">
+              <div className="flex items-center gap-1.5">
+                <span
+                  aria-hidden="true"
+                  className="size-1.5 rounded-full"
+                  style={{ background: l.jeton }}
+                />
+                <span className="font-mono text-[0.62rem] tracking-[0.1em] text-muted-foreground uppercase">
+                  {l.code} · {l.libelle}
+                </span>
+              </div>
+              <p className="mt-2 text-[1.7rem] leading-none font-semibold tabular-nums">
+                {l.valeur}
+              </p>
+            </div>
+          ))}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 function CadreInfoBulle({ children }) {
   return (
     <div className="rounded-md border border-border bg-popover px-3 py-2 text-xs shadow-lg">
@@ -196,6 +241,8 @@ function TableauBord({ donnees, onDeconnexion }) {
           note="Sorties dangereuses désamorcées"
         />
       </div>
+
+      <RetoursPecheurs retours={donnees.retours_inbound_30j} />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <Card>

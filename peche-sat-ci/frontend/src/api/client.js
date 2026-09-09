@@ -21,9 +21,23 @@ export const obtenirScore = (latitude, longitude, zone) =>
 export const listerZones = () =>
   client.get("/api/cron/zones").then((r) => r.data);
 
-// ---- SMS ----
+// Indice de confiance terrain par zone (agrégation des retours pêcheurs).
+export const obtenirConfianceZones = () =>
+  client.get("/api/retours/confiance-zones").then((r) => r.data);
+
+// ---- SMS / voix ----
 export const envoyerAlerteSms = (payload) =>
   client.post("/api/sms/alerte", payload).then((r) => r.data);
+
+export const envoyerAlerteVocale = (payload) =>
+  client.post("/api/send-voice", payload).then((r) => r.data);
+
+// ---- réglages : langue du message, canal (SMS ou voix) ----
+export const obtenirParametres = () =>
+  client.get("/api/parametres").then((r) => r.data);
+
+export const enregistrerParametres = (payload) =>
+  client.put("/api/parametres", payload).then((r) => r.data);
 
 // ---- espace coopérative ----
 const CLE_JETON = "peche-sat-ci.jeton";

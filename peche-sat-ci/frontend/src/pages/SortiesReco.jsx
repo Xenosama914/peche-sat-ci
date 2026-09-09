@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { CircleNotch, Waves } from "@phosphor-icons/react";
 
-import { listerZones, obtenirScore } from "@/api/client";
+import { listerZones, obtenirConfianceZones, obtenirScore } from "@/api/client";
 import { mesure } from "@/lib/format";
 import Reveal from "@/components/Reveal";
 import DecisionBadge from "@/components/DecisionBadge";
@@ -15,16 +15,49 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
+// Indice de confiance terrain : part pondérée de bons retours pêcheurs sur la
+// zone (30-45 j). Ce n'est pas un modèle, c'est l'agrégation des réponses SMS.
+function JaugeConfiance({ indice, retours }) {
+  if (!retours) {
+    return <span className="font-mono text-[0.72rem] text-muted-foreground">aucun retour</span>;
+  }
+  const jeton =
+    indice >= 60
+      ? "var(--statut-partez)"
+      : indice >= 30
+        ? "var(--statut-attendez)"
+        : "var(--statut-evitez)";
+  return (
+    <div className="flex items-center justify-end gap-2">
+      <div className="h-1.5 w-16 overflow-hidden rounded-full bg-secondary">
+        <div className="h-full rounded-full" style={{ width: `${indice}%`, background: jeton }} />
+      </div>
+      <span className="font-mono text-[0.8rem] tabular-nums" style={{ color: jeton }}>
+        {indice}
+      </span>
+      <span className="font-mono text-[0.64rem] text-muted-foreground tabular-nums">
+        ({retours})
+      </span>
+    </div>
+  );
+}
+
 export default function SortiesReco() {
   const [zones, setZones] = useState(null);
   const [erreurZones, setErreurZones] = useState(null);
   const [resultats, setResultats] = useState({}); // cle -> {chargement, score, erreur}
+  const [confiance, setConfiance] = useState({}); // cle -> {indice_confiance, retours}
   const [toutEnCours, setToutEnCours] = useState(false);
 
   useEffect(() => {
     listerZones()
       .then(setZones)
       .catch(() => setErreurZones("Impossible de charger la liste des zones."));
+    obtenirConfianceZones()
+      .then((liste) =>
+        setConfiance(Object.fromEntries(liste.map((z) => [z.cle, z]))),
+      )
+      .catch(() => {});
   }, []);
 
   async function sonder(zone) {
@@ -101,6 +134,7 @@ export default function SortiesReco() {
                   <TableHead className="text-right">Chl-a</TableHead>
                   <TableHead className="text-right">SST</TableHead>
                   <TableHead className="text-right">Vent</TableHead>
+                  <TableHead className="text-right">Confiance terrain</TableHead>
                   <TableHead className="text-right">Action</TableHead>
                 </TableRow>
               </TableHeader>
@@ -135,6 +169,12 @@ export default function SortiesReco() {
                         {s ? mesure(s.vent_m_s, "", 1) : "--"}
                       </TableCell>
                       <TableCell className="text-right">
+                        <JaugeConfiance
+                          indice={confiance[zone.cle]?.indice_confiance ?? 0}
+                          retours={confiance[zone.cle]?.retours ?? 0}
+                        />
+                      </TableCell>
+                      <TableCell className="text-right">
                         <Button
                           variant="outline"
                           size="sm"
@@ -161,8 +201,11 @@ export default function SortiesReco() {
 
       <Reveal delay={0.1}>
         <p className="font-mono text-[0.7rem] leading-relaxed text-muted-foreground">
-          Chl-a en mg/m³, SST en °C, vent en m/s. L'envoi groupé par zone est le rôle de
-          l'envoi matinal automatique ; ici la lecture est à la demande.
+          Chl-a en mg/m³, SST en °C, vent en m/s. « Confiance terrain » : part
+          pondérée de bons retours pêcheurs sur la zone (entre parenthèses, le
+          nombre de retours reçus) — pas un modèle, l'agrégation des réponses SMS.
+          L'envoi groupé par zone est le rôle de l'envoi matinal automatique ; ici
+          la lecture est à la demande.
         </p>
       </Reveal>
     </div>

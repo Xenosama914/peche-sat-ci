@@ -5,19 +5,42 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy import text
 
 from app.config import ORIGINES_AUTORISEES
 from app.database import Base, engine
 from app.gee_service import init_gee
-from app.routers import auth, cooperative, cron, inscription, pecheurs, score, sms
+from app.routers import (
+    auth,
+    cooperative,
+    cron,
+    inbound,
+    inscription,
+    parametres,
+    pecheurs,
+    score,
+    sms,
+    voix,
+)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Cree la table pecheurs si elle n'existe pas deja (idempotent, ne touche pas
-    # aux tables existantes). Toute vraie evolution de schema doit passer par
-    # une migration explicite, pas par create_all.
+    # Cree les tables manquantes (dont catch_logs et parametres, nouvelles).
+    # create_all est idempotent mais n'ALTERE jamais une table existante :
+    # l'ajout de colonnes se fait ci-dessous, explicitement et de facon sure.
     Base.metadata.create_all(bind=engine)
+
+    # Colonne ajoutee apres coup a une table deja en service. "IF NOT EXISTS"
+    # (PostgreSQL >= 9.6) rend l'operation rejouable sans risque a chaque boot.
+    with engine.begin() as cx:
+        cx.execute(
+            text(
+                "ALTER TABLE pecheurs "
+                "ADD COLUMN IF NOT EXISTS zone_validee VARCHAR"
+            )
+        )
+
     init_gee()
     yield
 
@@ -59,6 +82,9 @@ app.add_middleware(
 app.include_router(pecheurs.router)
 app.include_router(score.router)
 app.include_router(sms.router)
+app.include_router(voix.router)
+app.include_router(inbound.router)
+app.include_router(parametres.router)
 app.include_router(auth.router)
 app.include_router(cooperative.router)
 app.include_router(cron.router)

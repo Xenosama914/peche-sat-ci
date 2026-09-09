@@ -27,6 +27,9 @@ class Pecheur(Base):
     type_pirogue = Column(String)
     zone_rattachement = Column(String)
     statut = Column(String, default="actif")
+    # Derniere zone pour laquelle CE pecheur a confirme "beaucoup de poisson"
+    # par SMS entrant. Nullable, ajoutee par migration additive (voir main.py).
+    zone_validee = Column(String, nullable=True)
     date_inscription = Column(DateTime(timezone=True), server_default=func.now())
     # Nullable : les pecheurs inscrits avant l'ajout du multi-tenant restent
     # rattaches a aucune cooperative jusqu'a affectation manuelle (migration additive).
@@ -53,6 +56,40 @@ class DemandeInscription(Base):
     statut = Column(String, default="nouvelle")  # nouvelle | traitee | refusee
     source = Column(String, default="vitrine")
     date_creation = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class CatchLog(Base):
+    """Retour d'experience d'un pecheur, recu par SMS entrant.
+
+    Le pecheur repond au message du matin par un chiffre :
+      1 = beaucoup de poisson, 2 = moyen, 3 = rien.
+    C'est la seule verite terrain que le service possede. Elle sert a calculer
+    un indice de confiance par zone (pas un modele : une simple agregation des
+    retours, ponderee par la recence).
+    """
+
+    __tablename__ = "catch_logs"
+
+    id = Column(Integer, primary_key=True, index=True)
+    pecheur_id = Column(Integer, ForeignKey("pecheurs.id"), nullable=False)
+    zone = Column(String)
+    # Valeur normalisee : "beaucoup" | "moyen" | "rien". Le chiffre brut recu
+    # est conserve tel quel s'il ne correspond a rien de connu.
+    reponse = Column(String, nullable=False)
+    date = Column(DateTime(timezone=True), server_default=func.now())
+
+
+class Parametre(Base):
+    """Reglages modifiables depuis l'interface, stockes en cle/valeur.
+
+    Deux cles aujourd'hui : `langue_sms` (francais | nouchi | fante) et
+    `canal` (sms | voix). L'envoi matinal les lit avant de partir.
+    """
+
+    __tablename__ = "parametres"
+
+    cle = Column(String, primary_key=True)
+    valeur = Column(String, nullable=False)
 
 
 class Alerte(Base):

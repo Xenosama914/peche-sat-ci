@@ -8,10 +8,29 @@ from app.config import AT_USERNAME, AT_API_KEY, AT_SENDER_ID
 
 SEGMENT_MAX = 160  # GSM-7, un segment
 AT_HOST = "api.sandbox.africastalking.com" if AT_USERNAME == "sandbox" else "api.africastalking.com"
+AT_VOICE_NUMBER = None  # numero appelant AT Voice (non provisionne sur le bac a sable)
+
+# Mot de decision par langue. "francais" est la reference.
+#
+# "nouchi" : registre parle ivoirien, volontairement du francais simplifie et
+# non ambigu (PARS / ATTENDS / SORS PAS), pas du nouchi invente.
+# "fante" : le corps reste en francais tant qu'un locuteur fante n'a pas valide
+# les formulations. On ne met jamais devant un pecheur des mots qu'on n'est pas
+# sur de comprendre. Le mecanisme (choix de langue de bout en bout) est en place.
+DECISION_PAR_LANGUE = {
+    "francais": {"PARTEZ": "PARTEZ", "ATTENDEZ": "ATTENDEZ", "EVITEZ": "EVITEZ"},
+    "nouchi": {"PARTEZ": "PARS", "ATTENDEZ": "ATTENDS", "EVITEZ": "SORS PAS"},
+    "fante": {"PARTEZ": "PARTEZ", "ATTENDEZ": "ATTENDEZ", "EVITEZ": "EVITEZ"},
+}
 
 
-def construire_message(decision: str, zone: str, message_score: str) -> str:
-    sms = f"PECHE-SAT CI - {zone}: {decision}. {message_score}"
+def construire_message(decision: str, zone: str, message_score: str, langue: str = "francais") -> str:
+    table = DECISION_PAR_LANGUE.get(langue, DECISION_PAR_LANGUE["francais"])
+    mot = table.get(decision, decision)
+    prefixe = "PECHE-SAT CI"
+    if langue == "fante":
+        prefixe = "PECHE-SAT CI [FANTE a valider]"
+    sms = f"{prefixe} - {zone}: {mot}. {message_score}"
     if len(sms) > SEGMENT_MAX:
         sms = sms[: SEGMENT_MAX - 1] + "…"
     return sms
@@ -105,4 +124,59 @@ def envoyer_alerte(telephone: str, texte: str) -> dict:
             "destinataire": telephone,
             "message": texte,
             "detail": f"Erreur Africa's Talking Sandbox : {exc}. Simulation enregistree cote serveur.",
+        }
+
+
+def envoyer_voix(telephone: str, texte: str) -> dict:
+    """Alerte vocale (IVR) via Africa's Talking Voice.
+
+    Pour un pecheur qui ne lit pas, le meme mot lu a voix haute. AT Voice
+    demande un numero appelant provisionne (AT_VOICE_NUMBER) et une URL de
+    callback qui sert le flux d'appel : rien de tout cela n'existe sur le
+    compte bac a sable. Tant que ce n'est pas provisionne, l'endpoint prepare
+    le message et renvoie un statut 'simulation' honnete, sans passer d'appel.
+    """
+    telephone = normaliser_telephone(telephone)
+    if not AT_VOICE_NUMBER:
+        return {
+            "statut": "simulation",
+            "canal": "voix",
+            "destinataire": telephone,
+            "message": texte,
+            "detail": (
+                "IVR non provisionne (AT_VOICE_NUMBER absent, compte bac a sable). "
+                "Message vocal prepare, aucun appel passe."
+            ),
+        }
+    try:
+        corps = urllib.parse.urlencode(
+            {"username": AT_USERNAME, "from": AT_VOICE_NUMBER, "to": telephone}
+        )
+        headers = {
+            "Accept": "application/json",
+            "Content-Type": "application/x-www-form-urlencoded",
+            "apiKey": AT_API_KEY,
+        }
+        conn = http.client.HTTPSConnection(
+            "voice.africastalking.com", 443, timeout=15, context=ssl.create_default_context()
+        )
+        try:
+            conn.request("POST", "/call", body=corps, headers=headers)
+            brut = conn.getresponse().read().decode(errors="replace")
+        finally:
+            conn.close()
+        return {
+            "statut": "envoye",
+            "canal": "voix",
+            "destinataire": telephone,
+            "message": texte,
+            "detail": f"Appel place via Africa's Talking Voice : {brut[:180]}",
+        }
+    except Exception as exc:  # noqa: BLE001
+        return {
+            "statut": "simulation",
+            "canal": "voix",
+            "destinataire": telephone,
+            "message": texte,
+            "detail": f"Erreur Africa's Talking Voice : {exc}. Appel non passe.",
         }

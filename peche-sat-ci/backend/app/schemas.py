@@ -32,6 +32,13 @@ class ScoreOut(BaseModel):
     chlorophylle_mg_m3: float | None
     sst_celsius: float | None
     vent_m_s: float | None
+    # Fusion multi-source : bathymetrie et front thermique, plus l'etat de la
+    # couche optique (Chl-a), la seule masquee par les nuages.
+    profondeur_m: int | None = None
+    gradient_sst: float | None = None
+    sur_plateau: str | None = None
+    front_thermique: str | None = None
+    couche_optique: bool = True
     donnees_du: str | None
     sst_du: str | None = None
     message: str
@@ -51,6 +58,57 @@ class AlerteSMSOut(BaseModel):
     detail: str
     message_id: str | None = None
     cout: str | None = None
+
+
+class AlerteVoixIn(BaseModel):
+    pecheur_id: int
+    zone: str
+    latitude: float
+    longitude: float
+
+
+class AlerteVoixOut(BaseModel):
+    statut: str
+    canal: str
+    destinataire: str
+    message: str
+    detail: str
+
+
+class SMSEntrantOut(BaseModel):
+    """Ce que le webhook renvoie a Africa's Talking apres traitement d'un retour."""
+
+    recu: bool
+    pecheur: str | None = None
+    zone: str | None = None
+    reponse: str | None = None
+    detail: str
+
+
+class ParametresOut(BaseModel):
+    langue_sms: str
+    canal: str
+
+
+class ParametresIn(BaseModel):
+    langue_sms: str = Field(pattern="^(francais|nouchi|fante)$")
+    canal: str = Field(pattern="^(sms|voix)$")
+
+
+class RetoursInbound(BaseModel):
+    beaucoup: int
+    moyen: int
+    rien: int
+    total: int
+
+
+class ConfianceZone(BaseModel):
+    cle: str
+    libelle: str
+    latitude: float
+    longitude: float
+    indice_confiance: int  # 0-100, part de retours "beaucoup" ponderee par la recence
+    retours: int
 
 
 class ConnexionIn(BaseModel):
@@ -119,6 +177,7 @@ class TableauBordCooperativeOut(BaseModel):
     alertes_30j: int
     sms_reellement_envoyes_30j: int
     taux_evitez_pct: float
+    retours_inbound_30j: RetoursInbound
     repartition_decisions: list[RepartitionDecision]
     alertes_par_jour_14j: list[AlertesParJour]
     dernieres_alertes: list[AlerteJournalOut]

@@ -95,7 +95,15 @@ export default function CarteScore({ onScore, hauteur = 440 }) {
       </div>
       <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-2.5 font-mono text-[0.7rem] tracking-[0.08em] text-muted-foreground uppercase">
         <span>Cliquez une zone en mer pour la sonder</span>
-        {chargement && <CircleNotch size={15} className="animate-spin text-primary" />}
+        <div className="flex items-center gap-3">
+          <span
+            className="inline-flex items-center gap-1.5 rounded border border-border bg-background/60 px-1.5 py-0.5 text-[0.62rem] normal-case"
+            title="Le score croise la couleur de l'eau (Chl-a), un front thermique (gradient SST), le relief du fond (bathymétrie) et le vent. Sous les nuages, bathymétrie et vent restent lisibles."
+          >
+            ◆ Fusion multi-source
+          </span>
+          {chargement && <CircleNotch size={15} className="animate-spin text-primary" />}
+        </div>
       </div>
     </div>
   );
