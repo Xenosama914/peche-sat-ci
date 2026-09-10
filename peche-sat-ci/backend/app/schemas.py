@@ -42,6 +42,9 @@ class ScoreOut(BaseModel):
     # Pour le SMS code : distance (km) et cap cardinal depuis la cote la plus proche.
     distance_cote_km: int | None = None
     direction_cote: str | None = None
+    motif: str | None = None
+    # Le SMS clair reellement envoye au pecheur (apercu, langue francaise).
+    sms_simple: str | None = None
     donnees_du: str | None
     sst_du: str | None = None
     message: str

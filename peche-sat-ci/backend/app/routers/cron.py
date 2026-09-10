@@ -137,7 +137,7 @@ def envoi_matinal(
                 score["decision"], score.get("distance_cote_km"), score.get("direction_cote")
             )
         else:
-            texte = construire_message(score["decision"], score["zone"], score["message"], langue)
+            texte = construire_message(score, langue)
         envoyes_zone = 0
         ignores_zone = 0
 

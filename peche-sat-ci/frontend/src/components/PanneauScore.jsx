@@ -6,9 +6,11 @@ import BoutonEcoute from "@/components/BoutonEcoute";
 import DecisionBadge from "@/components/DecisionBadge";
 import { mesure, joursDepuis } from "@/lib/format";
 
-function phraseVocale(score) {
+// Ce que le pêcheur reçoit vraiment : le SMS clair renvoyé par le moteur, ou à
+// défaut une phrase reconstruite.
+function messagePecheur(score) {
   if (!score) return "";
-  return `Pêche-Sat CI. ${score.zone}. ${score.decision}. ${score.message}`;
+  return score.sms_simple || `Pêche-Sat CI. ${score.zone}. ${score.decision}.`;
 }
 
 const SEUIL_ANCIEN_JOURS = 30;
@@ -79,7 +81,17 @@ export default function PanneauScore({ score, chargement, erreur }) {
 
             <p className="text-sm text-muted-foreground">{score.message}</p>
 
-            <BoutonEcoute texte={phraseVocale(score)} size="sm" />
+            <div className="rounded-md border border-border bg-background/60 p-3">
+              <p className="font-mono text-[0.6rem] tracking-[0.1em] text-muted-foreground uppercase">
+                SMS envoyé au pêcheur
+              </p>
+              <p className="mt-1.5 font-mono text-[0.82rem] text-foreground">
+                {messagePecheur(score)}
+              </p>
+              <div className="mt-2">
+                <BoutonEcoute texte={messagePecheur(score)} size="sm" />
+              </div>
+            </div>
 
             {score.couche_optique === false && (
               <div className="alerte alerte-attente">

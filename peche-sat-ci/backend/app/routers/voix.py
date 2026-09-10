@@ -31,7 +31,7 @@ def envoyer_alerte_vocale(payload: AlerteVoixIn, db: Session = Depends(get_db)):
         raise HTTPException(status_code=502, detail=f"Erreur Google Earth Engine : {exc}")
 
     langue = lire_parametres(db)["langue_sms"]
-    texte = construire_message(score["decision"], score["zone"], score["message"], langue)
+    texte = construire_message(score, langue)
     resultat = envoyer_voix(pecheur.telephone, texte)
 
     db.add(

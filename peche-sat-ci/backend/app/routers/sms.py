@@ -28,9 +28,7 @@ def envoyer_alerte_pecheur(payload: AlerteSMSIn, db: Session = Depends(get_db)):
             score["decision"], score.get("distance_cote_km"), score.get("direction_cote")
         )
     else:
-        texte = construire_message(
-            score["decision"], score["zone"], score["message"], reglages["langue_sms"]
-        )
+        texte = construire_message(score, reglages["langue_sms"])
     resultat = envoyer_alerte(pecheur.telephone, texte)
 
     # Journalisation : c'est ce qui permet au dashboard coopérative de prouver la

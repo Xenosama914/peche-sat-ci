@@ -102,6 +102,7 @@ function PanneauDetailZone({ zone, score, conf, onFermer }) {
                   : `${mesure(score.profondeur_m, "m", 0)} · ${score.sur_plateau || ""}`,
               ],
               ["Depuis la côte", `${score.distance_cote_km ?? "?"} km ${score.direction_cote ?? ""}`],
+              ["SMS clair", score.sms_simple || "--"],
               ["SMS codé", smsCode(score)],
             ].map(([k, v]) => (
               <div key={k}>
@@ -140,12 +141,9 @@ function PanneauDetailZone({ zone, score, conf, onFermer }) {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
-          <BoutonEcoute
-            texte={enPhraseVocale(`Pêche-Sat CI. ${score.zone}. ${score.decision}. ${score.message}`)}
-            size="sm"
-          />
+          <BoutonEcoute texte={enPhraseVocale(score.sms_simple || score.message)} size="sm" />
           <span className="font-mono text-[0.7rem] text-muted-foreground">
-            « {score.message} »
+            reçu par le pêcheur : « {score.sms_simple || score.message} »
           </span>
         </div>
       </CardContent>

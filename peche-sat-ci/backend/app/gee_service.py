@@ -253,6 +253,7 @@ def _decider(
             "score": score_secu,
             "decision": "EVITEZ",
             "couleur": "rouge",
+            "motif": "vent",
             "message": f"Vent fort ({vent_vitesse:.1f} m/s) : mer dangereuse pour une pirogue. Ne sortez pas aujourd'hui.",
         }
 
@@ -262,6 +263,7 @@ def _decider(
             "score": 0,
             "decision": "DONNEES INDISPONIBLES",
             "couleur": "gris",
+            "motif": "indispo",
             "message": "Pas de donnee exploitable sur cette zone aujourd'hui (nuages, hors couverture). Reessayez demain.",
         }
 
@@ -283,18 +285,19 @@ def _decider(
     score = score_prod + score_secu
 
     if score >= 66:
-        decision, couleur = "PARTEZ", "vert"
+        decision, couleur, motif = "PARTEZ", "vert", "bon"
         message = f"Bonnes conditions en {zone} : {optique_txt}, mer praticable."
     elif score >= 35:
-        decision, couleur = "ATTENDEZ", "orange"
+        decision, couleur, motif = "ATTENDEZ", "orange", "moyen"
         message = f"Conditions moyennes en {zone} ({optique_txt}). Prudence avant de partir loin."
     else:
-        decision, couleur = "EVITEZ", "rouge"
+        decision, couleur, motif = "EVITEZ", "rouge", "peu_poisson"
         message = f"Sortie peu prometteuse en {zone} aujourd'hui ({optique_txt})."
 
     return base_fusion | {
         "score": score,
         "decision": decision,
         "couleur": couleur,
+        "motif": motif,
         "message": message,
     }

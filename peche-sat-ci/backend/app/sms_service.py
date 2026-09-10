@@ -10,18 +10,43 @@ SEGMENT_MAX = 160  # GSM-7, un segment
 AT_HOST = "api.sandbox.africastalking.com" if AT_USERNAME == "sandbox" else "api.africastalking.com"
 AT_VOICE_NUMBER = None  # numero appelant AT Voice (non provisionne sur le bac a sable)
 
-# Mot de decision par langue. "francais" est la reference.
+# Message clair pour le pecheur, par langue et par motif de decision.
 #
-# "nouchi" : registre parle ivoirien, volontairement du francais simplifie et
-# non ambigu (PARS / ATTENDS / SORS PAS), pas du nouchi invente.
+# Regles : phrase tres courte, mots simples du quotidien, un ordre concret,
+# aucun chiffre, aucun terme technique. Un mot de couleur en tete
+# (VERT / ORANGE / ROUGE / GRIS) sert d'ancre : il se retient et se dit a voix
+# haute, meme pour quelqu'un qui lit mal. Sans accent (GSM-7, 1 segment, moins
+# cher). Motifs : bon, moyen, vent, peu_poisson, indispo.
+#
+# "nouchi" : francais parle ivoirien, volontairement simple ("c'est bon",
+# "doucement", "y'a pas poisson"), pas du nouchi invente.
 # "fante" : le corps reste en francais tant qu'un locuteur fante n'a pas valide
-# les formulations. On ne met jamais devant un pecheur des mots qu'on n'est pas
-# sur de comprendre. Le mecanisme (choix de langue de bout en bout) est en place.
-DECISION_PAR_LANGUE = {
-    "francais": {"PARTEZ": "PARTEZ", "ATTENDEZ": "ATTENDEZ", "EVITEZ": "EVITEZ"},
-    "nouchi": {"PARTEZ": "PARS", "ATTENDEZ": "ATTENDS", "EVITEZ": "SORS PAS"},
-    "fante": {"PARTEZ": "PARTEZ", "ATTENDEZ": "ATTENDEZ", "EVITEZ": "EVITEZ"},
+# les formulations. Le mecanisme de choix de langue est en place de bout en bout.
+COULEUR_MOT = {
+    "bon": "VERT",
+    "moyen": "ORANGE",
+    "vent": "ROUGE",
+    "peu_poisson": "ROUGE",
+    "indispo": "GRIS",
 }
+
+MESSAGES_SIMPLES = {
+    "francais": {
+        "bon": "Vous pouvez pecher. La mer est calme.",
+        "moyen": "Attention aujourd'hui. Restez pres du bord.",
+        "vent": "Ne partez pas. La mer est dangereuse.",
+        "peu_poisson": "Restez au bord. Peu de poisson aujourd'hui.",
+        "indispo": "Pas d'info aujourd'hui. Redemandez demain.",
+    },
+    "nouchi": {
+        "bon": "Aujourd'hui c'est bon pour pecher. La mer est tranquille.",
+        "moyen": "Doucement aujourd'hui. Ne partez pas loin.",
+        "vent": "La mer est mauvaise. Ne partez pas.",
+        "peu_poisson": "Y'a pas poisson aujourd'hui. Restez au bord.",
+        "indispo": "Pas d'info aujourd'hui. Redemandez demain.",
+    },
+}
+MESSAGES_SIMPLES["fante"] = MESSAGES_SIMPLES["francais"]
 
 
 # SMS code : ultra-court, pour un pecheur qui ne lit pas couramment. Un tiers
@@ -40,13 +65,32 @@ def construire_message_code(decision: str, distance_km: int | None, direction: s
     return f"PECHE-SAT: {dist} {direction} {coul}"
 
 
-def construire_message(decision: str, zone: str, message_score: str, langue: str = "francais") -> str:
-    table = DECISION_PAR_LANGUE.get(langue, DECISION_PAR_LANGUE["francais"])
-    mot = table.get(decision, decision)
-    prefixe = "PECHE-SAT CI"
-    if langue == "fante":
-        prefixe = "PECHE-SAT CI [FANTE a valider]"
-    sms = f"{prefixe} - {zone}: {mot}. {message_score}"
+def _motif_de(score: dict) -> str:
+    """Motif de decision, avec repli si l'ancien moteur ne le fournit pas."""
+    motif = score.get("motif")
+    if motif in COULEUR_MOT:
+        return motif
+    d = score.get("decision")
+    if d == "PARTEZ":
+        return "bon"
+    if d == "ATTENDEZ":
+        return "moyen"
+    if d == "DONNEES INDISPONIBLES":
+        return "indispo"
+    return "peu_poisson"  # EVITEZ sans plus de detail
+
+
+def construire_message(score: dict, langue: str = "francais") -> str:
+    """Le SMS envoye au pecheur : une phrase courte et simple.
+
+    Format : "PECHE-SAT ROUGE. Jacqueville. Ne partez pas. La mer est dangereuse."
+    Le mot de couleur en tete est un reperage rapide, l'ordre qui suit est concret.
+    """
+    motif = _motif_de(score)
+    table = MESSAGES_SIMPLES.get(langue, MESSAGES_SIMPLES["francais"])
+    phrase = table.get(motif, table["indispo"])
+    zone = score.get("zone") or "votre zone"
+    sms = f"PECHE-SAT {COULEUR_MOT[motif]}. {zone}. {phrase}"
     if len(sms) > SEGMENT_MAX:
         sms = sms[: SEGMENT_MAX - 1] + "…"
     return sms

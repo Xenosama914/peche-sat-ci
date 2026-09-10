@@ -35,8 +35,8 @@ const LANGUES = [
 ];
 
 const FORMATS = [
-  { valeur: "complet", libelle: "Complet (phrase, ~160 caractères)" },
-  { valeur: "code", libelle: "Codé court (« 8 SO V », < 30 caractères)" },
+  { valeur: "complet", libelle: "Message clair (phrase courte, mots simples)" },
+  { valeur: "code", libelle: "Codé très court (« 8 SO V », < 30 caractères)" },
 ];
 
 function Bascule({ actif, onChange, id }) {
@@ -151,8 +151,9 @@ function CanalMessage() {
               </SelectContent>
             </Select>
             <p className="text-[0.72rem] text-muted-foreground">
-              Codé : « PECHE-SAT: 8 SO V » — 8 km au sud-ouest, feu vert. Une
-              grille apprise une fois, lisible d'un coup d'œil.
+              Clair : « PECHE-SAT ROUGE. Jacqueville. Ne partez pas. La mer est
+              dangereuse. » — mot de couleur en tête, puis un ordre simple.
+              Codé : « PECHE-SAT: 8 SO V », une grille apprise une fois.
             </p>
           </div>
 
