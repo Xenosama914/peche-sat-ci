@@ -7,12 +7,12 @@ name: Envoi matinal
 # n'envoie rien du tout. Un appel qui arrive de l'extérieur, lui, réveille le
 # moteur, puis déclenche l'envoi. GitHub Actions le fait gratuitement.
 #
-# La Côte d'Ivoire est à UTC+0 : 05:30 UTC est donc bien 05:30 à Abidjan,
-# avant que les pirogues ne partent.
+# La Côte d'Ivoire est à UTC+0 : 03:30 UTC est donc bien 03:30 à Abidjan,
+# bien avant que les pirogues ne partent.
 
 on:
   schedule:
-    - cron: "30 5 * * *"
+    - cron: "30 3 * * *"
   workflow_dispatch:      # permet aussi de le lancer à la main depuis GitHub
 
 jobs:

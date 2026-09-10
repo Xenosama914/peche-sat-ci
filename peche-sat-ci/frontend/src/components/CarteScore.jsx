@@ -14,9 +14,9 @@ import { obtenirScore } from "@/api/client";
 import { COULEUR_CARTE } from "@/lib/statut";
 import BoutonEcoute from "@/components/BoutonEcoute";
 
-// Centré au sud de la côte : le geste utile est de cliquer EN MER, donc la mer
-// occupe la carte.
-const CENTRE = [4.9, -4.8];
+// Centré bas, au large : le geste utile est de cliquer EN MER, donc la mer
+// occupe la carte et les ports s'alignent dans le tiers haut.
+const CENTRE = [4.55, -5.1];
 
 function GestionClic({ onClic }) {
   useMapEvents({
@@ -85,11 +85,16 @@ export default function CarteScore({
     <div className="overflow-hidden rounded-lg border border-border bg-card">
       <div style={{ height: hauteur }} className="w-full">
         <MapContainer center={CENTRE} zoom={7} className="h-full w-full">
-          {/* Fond « Dark Gray Canvas » d'Esri : sombre par nature, sans clé
-              d'API. Ordre des axes : {z}/{y}/{x}. */}
+          {/* Fond clair « Light Gray Canvas » d'Esri : neutre, sans clé d'API,
+              il laisse ressortir les pastilles de zones. Une seconde couche
+              pose les noms de lieux. Ordre des axes : {z}/{y}/{x}. */}
           <TileLayer
             attribution='Tuiles &copy; <a href="https://www.esri.com">Esri</a>'
-            url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+            url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+            maxZoom={16}
+          />
+          <TileLayer
+            url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
             maxZoom={16}
           />
           <GestionClic onClic={handleClic} />

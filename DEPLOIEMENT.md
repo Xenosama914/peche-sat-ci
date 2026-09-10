@@ -64,7 +64,7 @@ Dans le dépôt GitHub, **Settings > Secrets and variables > Actions**, ajoutez 
 - `API_URL` : l'adresse du moteur, sans barre oblique finale.
 - `CRON_SECRET` : exactement la même valeur que côté Render.
 
-La tâche `.github/workflows/envoi-matinal.yml` se déclenche à 05:30, heure d'Abidjan.
+La tâche `.github/workflows/envoi-matinal.yml` se déclenche à 03:30, heure d'Abidjan.
 Elle réveille d'abord le moteur, qui dort sur un hébergement gratuit, puis lance l'envoi.
 Vous pouvez aussi la lancer à la main depuis l'onglet **Actions**, bouton **Run workflow**,
 ce qui est la meilleure façon de la tester le premier jour.

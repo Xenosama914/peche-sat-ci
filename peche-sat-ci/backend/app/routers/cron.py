@@ -6,10 +6,8 @@ que cette promesse est tenue.
 DECLENCHEMENT AUTOMATIQUE
 ------------------------
 Un CRON job externe appelle POST /api/cron/envoi-matinal chaque matin (defini
-dans .github/workflows/envoi-matinal.yml, planifie a 05:30 heure d'Abidjan,
-soit avant le depart des pirogues ; le cahier des charges jury parle d'un
-push a 03:30 sur /api/zone-score, meme principe, l'implementation reelle est
-cet endpoint-ci). Il calcule le score de chaque zone via Earth Engine
+dans .github/workflows/envoi-matinal.yml, planifie a 03:30 heure d'Abidjan,
+bien avant le depart des pirogues). Il calcule le score de chaque zone via Earth Engine
 (fusion Chl-a + bathymetrie + front thermique + vent), construit le message
 dans la langue reglee (parametre `langue_sms`) et l'envoie par le canal regle
 (parametre `canal` : `sms` ou `voix`).

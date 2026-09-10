@@ -26,7 +26,11 @@ const SEUILS = [
   { label: "Vent, danger", valeur: "10 m/s", note: "La décision passe à Évitez" },
 ];
 
-const GABARIT_SMS = "PECHE-SAT CI - {zone}: {decision}. {message}";
+const GABARIT_SMS = `Message clair : PECHE-SAT [COULEUR]. {port}. {phrase courte}
+  ex. PECHE-SAT VERT. Jacqueville. Vous pouvez pecher. La mer est calme.
+
+Message codé : PECHE-SAT: {distance} {cap} {V|O|R}
+  ex. PECHE-SAT: 8 SO V  (8 km au sud-ouest, feu vert)`;
 
 const LANGUES = [
   { valeur: "francais", libelle: "Français" },
@@ -228,13 +232,13 @@ export default function Reglages() {
                 Gabarit du SMS, lecture seule
               </p>
             </div>
-            <pre className="overflow-x-auto rounded-md border border-border bg-background/60 p-4 font-mono text-[0.82rem] text-foreground">
+            <pre className="overflow-x-auto rounded-md border border-border bg-secondary/60 p-4 font-mono text-[0.78rem] leading-relaxed text-foreground">
               {GABARIT_SMS}
             </pre>
             <p className="mt-3 text-[0.8rem] text-muted-foreground">
-              Un seul segment de 160 caractères. Au-delà, le moteur coupe et ajoute un
-              point de suite. Les variables entre accolades sont remplies au moment de
-              l'envoi.
+              Sans accent, un seul segment de 160 caractères (le moteur coupe au-delà).
+              Le mot de couleur en tête sert de repère, y compris à voix haute. Les
+              variables entre accolades sont remplies au moment de l'envoi.
             </p>
           </CardContent>
         </Card>

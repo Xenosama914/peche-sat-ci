@@ -9,52 +9,77 @@
 @config "../tailwind.config.js";
 
 /* ============================================================
-   PÊCHE-SAT CI — Système visuel « Océan profond »
-   Une seule marque, deux surfaces (vitrine + espace de pilotage).
+   PÊCHE-SAT CI — Système visuel « Lagune »
+   Espace de pilotage clair, coastal, franc.
 
-   Direction : nav"y" océan très sombre, texte os/sable, un seul
-   accent chromatique — l'ambre brûlé — qui sert aussi d'état
-   ATTENDEZ. Vert et rouge sont réservés aux deux autres décisions.
-   Pas de halo néon : la profondeur vient des bordures internes et
-   des ombres teintées bleu nuit.
+   Direction : lumière du matin sur l'eau. Fond blanc cassé teinté
+   aqua, surfaces blanches, texte encre de mer. L'accent de marque
+   est un teal océan vif ; un corail « lever de jour » ponctue les
+   moments clés (envoi matinal). Vert / ambre / rouge restent
+   réservés aux trois décisions PARTEZ / ATTENDEZ / ÉVITEZ.
    ============================================================ */
 
 :root {
   /* ---- rayon unique pour toute l'app ---- */
-  --radius: 0.5rem;
+  --radius: 0.75rem;
 
-  /* ---- neutres froids (mode clair, peu utilisé : l'app est sombre) ---- */
-  --background: oklch(0.98 0.006 220);
-  --foreground: oklch(0.22 0.03 245);
+  /* ---- surfaces ---- */
+  --background: oklch(0.985 0.008 200);      /* blanc cassé, souffle aqua */
+  --foreground: oklch(0.28 0.045 225);       /* encre de mer, chaude */
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.22 0.03 245);
+  --card-foreground: oklch(0.28 0.045 225);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.22 0.03 245);
-  --primary: oklch(0.62 0.11 205);
-  --primary-foreground: oklch(0.99 0.005 220);
-  --secondary: oklch(0.95 0.01 220);
-  --secondary-foreground: oklch(0.28 0.03 245);
-  --muted: oklch(0.95 0.01 220);
-  --muted-foreground: oklch(0.5 0.02 240);
-  --accent: oklch(0.72 0.13 65);
-  --accent-foreground: oklch(0.24 0.04 60);
-  --destructive: oklch(0.58 0.17 27);
-  --border: oklch(0.9 0.012 235);
-  --input: oklch(0.9 0.012 235);
-  --ring: oklch(0.62 0.11 205);
-  --chart-1: oklch(0.72 0.12 158);
-  --chart-2: oklch(0.72 0.13 65);
-  --chart-3: oklch(0.6 0.17 27);
-  --chart-4: oklch(0.62 0.09 220);
-  --chart-5: oklch(0.5 0.05 240);
-  --sidebar: oklch(0.98 0.006 220);
-  --sidebar-foreground: oklch(0.22 0.03 245);
-  --sidebar-primary: oklch(0.62 0.11 205);
-  --sidebar-primary-foreground: oklch(0.99 0.005 220);
-  --sidebar-accent: oklch(0.95 0.01 220);
-  --sidebar-accent-foreground: oklch(0.28 0.03 245);
-  --sidebar-border: oklch(0.9 0.012 235);
-  --sidebar-ring: oklch(0.62 0.11 205);
+  --popover-foreground: oklch(0.28 0.045 225);
+
+  /* ---- interactif : le teal océan est l'accent de marque ---- */
+  --primary: oklch(0.605 0.135 210);         /* teal cyan vif */
+  --primary-foreground: oklch(0.99 0.01 200);
+  --secondary: oklch(0.955 0.016 205);       /* surface neutre, teinte aqua */
+  --secondary-foreground: oklch(0.34 0.045 222);
+  --muted: oklch(0.96 0.013 205);
+  --muted-foreground: oklch(0.48 0.032 222); /* 4.9:1 sur blanc */
+  --accent: oklch(0.95 0.022 205);           /* survol / surface active discrète */
+  --accent-foreground: oklch(0.34 0.045 222);
+
+  --destructive: oklch(0.575 0.2 25);
+
+  --border: oklch(0.905 0.014 210);
+  --input: oklch(0.885 0.016 210);
+  --ring: oklch(0.605 0.135 210);
+
+  /* ---- séries de graphiques : décisions d'abord, puis neutres ---- */
+  --chart-1: oklch(0.6 0.15 158);            /* PARTEZ  vert de mer */
+  --chart-2: oklch(0.68 0.15 62);            /* ATTENDEZ  ambre */
+  --chart-3: oklch(0.58 0.2 25);             /* ÉVITEZ  rouge */
+  --chart-4: oklch(0.605 0.135 210);         /* teal marque */
+  --chart-5: oklch(0.6 0.05 230);            /* neutre froid */
+
+  --sidebar: oklch(0.985 0.008 200);
+  --sidebar-foreground: oklch(0.28 0.045 225);
+  --sidebar-primary: oklch(0.605 0.135 210);
+  --sidebar-primary-foreground: oklch(0.99 0.01 200);
+  --sidebar-accent: oklch(0.95 0.022 205);
+  --sidebar-accent-foreground: oklch(0.34 0.045 222);
+  --sidebar-border: oklch(0.905 0.014 210);
+  --sidebar-ring: oklch(0.605 0.135 210);
+
+  /* ---- corail « lever de jour » : ponctuation, jamais une décision ---- */
+  --soleil: oklch(0.72 0.16 45);
+  --soleil-sur: color-mix(in oklch, var(--soleil) 14%, white);
+
+  /* ---- jetons sémantiques de décision, réutilisables hors shadcn ---- */
+  --statut-partez: oklch(0.58 0.15 158);
+  --statut-partez-sur: color-mix(in oklch, var(--statut-partez) 12%, white);
+  --statut-attendez: oklch(0.64 0.15 62);
+  --statut-attendez-sur: color-mix(in oklch, var(--statut-attendez) 14%, white);
+  --statut-evitez: oklch(0.575 0.2 25);
+  --statut-evitez-sur: color-mix(in oklch, var(--statut-evitez) 12%, white);
+  --statut-neutre: oklch(0.55 0.025 230);
+
+  /* ombre douce, teintée mer, mode clair */
+  --ombre-panneau:
+    0 1px 2px oklch(0.5 0.06 220 / 0.06),
+    0 10px 30px oklch(0.5 0.09 220 / 0.09);
 }
 
 .dark {
@@ -151,6 +176,7 @@
   --color-partez: var(--statut-partez);
   --color-attendez: var(--statut-attendez);
   --color-evitez: var(--statut-evitez);
+  --color-soleil: var(--soleil);
 
   --radius-sm: calc(var(--radius) - 2px);
   --radius-md: var(--radius);
@@ -183,15 +209,24 @@
   h2,
   h3,
   h4 {
-    font-weight: 600;
-    letter-spacing: -0.02em;
-    line-height: 1.08;
+    font-weight: 650;
+    letter-spacing: -0.025em;
+    line-height: 1.06;
     text-wrap: balance;
+    color: color-mix(in oklch, var(--foreground) 92%, var(--primary));
   }
 
-  /* Le même fond que la vitrine : une seule pièce, un halo d'horizon
-     très discret. Fixe, sans pointer-events, jamais sur un conteneur
-     qui défile. */
+  h1 {
+    letter-spacing: -0.035em;
+  }
+
+  /* Chiffres alignés partout : c'est un tableau de bord. */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Lumière du matin sur l'eau : un lavis aqua très discret en haut,
+     une pointe de vert de mer en bas. Fixe, sans pointer-events. */
   body::before {
     content: "";
     position: fixed;
@@ -199,8 +234,8 @@
     z-index: 0;
     pointer-events: none;
     background:
-      radial-gradient(ellipse 130% 70% at 50% -20%, oklch(0.28 0.04 240 / 0.55), transparent 60%),
-      radial-gradient(ellipse 90% 50% at 85% 115%, oklch(0.3 0.05 200 / 0.4), transparent 55%);
+      radial-gradient(ellipse 120% 60% at 50% -12%, oklch(0.8 0.09 205 / 0.16), transparent 60%),
+      radial-gradient(ellipse 100% 55% at 90% 114%, oklch(0.82 0.11 165 / 0.12), transparent 58%);
   }
 
   #root {
@@ -262,19 +297,19 @@
 
 :root {
   --canvas: var(--background);
-  --canvas-deep: var(--background);
+  --canvas-deep: oklch(0.965 0.014 205);
   --panel: var(--card);
   --panel-2: var(--secondary);
   --panel-edge: var(--border);
   --line: var(--border);
-  --line-strong: var(--border);
-  --line-hover: var(--ring);
-  --accent-hover: var(--primary);
-  --accent-muted: var(--muted);
-  --warn: oklch(0.72 0.13 65);
-  --danger: oklch(0.58 0.17 27);
+  --line-strong: oklch(0.82 0.02 210);
+  --line-hover: oklch(0.72 0.035 210);
+  --accent-hover: oklch(0.55 0.14 210);
+  --accent-muted: color-mix(in oklch, var(--primary) 12%, white);
+  --warn: var(--statut-attendez);
+  --danger: var(--statut-evitez);
   --text-primary: var(--foreground);
-  --text-secondary: var(--muted-foreground);
+  --text-secondary: oklch(0.42 0.035 222);
   --text-muted: var(--muted-foreground);
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
@@ -308,8 +343,9 @@
 .kicker {
   font-family: var(--font-mono);
   font-size: 0.7rem;
-  letter-spacing: 0.14em;
-  color: var(--muted-foreground);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--primary);
   text-transform: uppercase;
 }
 
@@ -557,9 +593,9 @@
   color: color-mix(in oklch, var(--statut-attendez) 68%, var(--foreground));
 }
 
-/* ---------- la carte Leaflet, en tenue de nuit ---------- */
+/* ---------- la carte Leaflet, en tenue claire ---------- */
 .leaflet-container {
-  background: oklch(0.16 0.02 240);
+  background: oklch(0.95 0.012 205);
   font-family: var(--font-sans);
 }
 
