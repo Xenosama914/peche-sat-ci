@@ -25,6 +25,14 @@ export const listerZones = () =>
 export const obtenirConfianceZones = () =>
   client.get("/api/retours/confiance-zones").then((r) => r.data);
 
+// Aperçu de tous les ports pour la carte : dernière lecture connue (rapide).
+export const obtenirApercuZones = () =>
+  client.get("/api/zones/apercu").then((r) => r.data);
+
+// Relit la mer sur tous les ports (lent, ~1 min) et met à jour l'aperçu.
+export const rafraichirZones = () =>
+  client.post("/api/zones/rafraichir").then((r) => r.data);
+
 // ---- SMS / voix ----
 export const envoyerAlerteSms = (payload) =>
   client.post("/api/sms/alerte", payload).then((r) => r.data);

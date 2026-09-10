@@ -1,19 +1,22 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   CircleMarker,
   MapContainer,
   Popup,
   TileLayer,
+  Tooltip,
+  useMap,
   useMapEvents,
 } from "react-leaflet";
 import { CircleNotch } from "@phosphor-icons/react";
 
 import { obtenirScore } from "@/api/client";
 import { COULEUR_CARTE } from "@/lib/statut";
+import BoutonEcoute from "@/components/BoutonEcoute";
 
 // Centré au sud de la côte : le geste utile est de cliquer EN MER, donc la mer
 // occupe la carte.
-const CENTRE = [4.85, -4.6];
+const CENTRE = [4.9, -4.8];
 
 function GestionClic({ onClic }) {
   useMapEvents({
@@ -24,11 +27,34 @@ function GestionClic({ onClic }) {
   return null;
 }
 
-export default function CarteScore({ onScore, hauteur = 440 }) {
+// Amène la carte sur un port quand la recherche en choisit un, et ouvre sa bulle.
+function AllerAuPort({ port, refsMarqueurs }) {
+  const map = useMap();
+  useEffect(() => {
+    if (!port) return;
+    map.flyTo([port.latitude, port.longitude], 10, { duration: 0.8 });
+    const m = refsMarqueurs.current[port.cle];
+    if (m) setTimeout(() => m.openPopup(), 850);
+  }, [port, map, refsMarqueurs]);
+  return null;
+}
+
+function couleurDe(nom) {
+  return COULEUR_CARTE[nom] || COULEUR_CARTE.gris;
+}
+
+export default function CarteScore({
+  onScore,
+  hauteur = 460,
+  zones = [],
+  portFocus = null,
+  propicesUniquement = false,
+}) {
   const [point, setPoint] = useState(null);
   const [score, setScore] = useState(null);
   const [chargement, setChargement] = useState(false);
   const [erreur, setErreur] = useState(null);
+  const refsMarqueurs = useRef({});
 
   async function handleClic(latlng) {
     setPoint(latlng);
@@ -48,29 +74,100 @@ export default function CarteScore({ onScore, hauteur = 440 }) {
     }
   }
 
-  const couleur = score ? COULEUR_CARTE[score.couleur] || COULEUR_CARTE.gris : COULEUR_CARTE.gris;
+  const couleurPoint = score ? couleurDe(score.couleur) : COULEUR_CARTE.gris;
+  const portChoisi = zones.find((z) => z.cle === portFocus) || null;
+  const affichees = propicesUniquement
+    ? zones.filter((z) => z.decision === "PARTEZ")
+    : zones;
+  const nbPropices = zones.filter((z) => z.decision === "PARTEZ").length;
 
   return (
     <div className="overflow-hidden rounded-lg border border-border bg-card">
       <div style={{ height: hauteur }} className="w-full">
-        <MapContainer center={CENTRE} zoom={8} className="h-full w-full">
+        <MapContainer center={CENTRE} zoom={7} className="h-full w-full">
           {/* Fond « Dark Gray Canvas » d'Esri : sombre par nature, sans clé
-              d'API, et il reste discret sous les marqueurs de score. Le fond
-              CARTO « dark_all » utilisé avant exige désormais une clé et se
-              couvre d'un filigrane sans elle. Ordre des axes : {z}/{y}/{x}. */}
+              d'API. Ordre des axes : {z}/{y}/{x}. */}
           <TileLayer
             attribution='Tuiles &copy; <a href="https://www.esri.com">Esri</a>'
             url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"
             maxZoom={16}
           />
           <GestionClic onClic={handleClic} />
+          <AllerAuPort port={portChoisi} refsMarqueurs={refsMarqueurs} />
+
+          {/* Les ports : une pastille par zone, verte quand la pêche est propice. */}
+          {affichees.map((z) => {
+            const c = couleurDe(z.couleur);
+            const lu = Boolean(z.decision);
+            return (
+              <CircleMarker
+                key={z.cle}
+                center={[z.latitude, z.longitude]}
+                radius={z.decision === "PARTEZ" ? 9 : 7}
+                ref={(m) => {
+                  if (m) refsMarqueurs.current[z.cle] = m;
+                }}
+                pathOptions={{
+                  color: c,
+                  fillColor: c,
+                  fillOpacity: lu ? 0.55 : 0.15,
+                  weight: z.decision === "PARTEZ" ? 3 : 1.5,
+                }}
+              >
+                <Tooltip direction="top" offset={[0, -6]}>
+                  <span className="font-mono text-[0.7rem]">
+                    {z.libelle}
+                    {lu ? ` — ${z.decision}` : " — non lu"}
+                  </span>
+                </Tooltip>
+                <Popup>
+                  <div className="text-sm">
+                    <p className="font-mono text-[0.72rem] tracking-[0.06em]">
+                      {z.libelle}
+                      {z.type === "lagune" && " · lagune"}
+                    </p>
+                    <p className="text-muted-foreground">{z.region}</p>
+                    {lu ? (
+                      <>
+                        <p className="mt-1.5">
+                          <span
+                            className="font-mono"
+                            style={{ color: c }}
+                          >
+                            {z.decision}
+                          </span>{" "}
+                          — score {z.score}/100
+                        </p>
+                        {z.sms_simple && (
+                          <p className="mt-1 font-mono text-[0.72rem]">
+                            « {z.sms_simple} »
+                          </p>
+                        )}
+                        {z.sms_simple && (
+                          <div className="mt-1.5">
+                            <BoutonEcoute texte={z.sms_simple} size="sm" />
+                          </div>
+                        )}
+                      </>
+                    ) : (
+                      <p className="mt-1.5 text-muted-foreground">
+                        Pas encore lue aujourd'hui. Lancez « Lire les zones ».
+                      </p>
+                    )}
+                  </div>
+                </Popup>
+              </CircleMarker>
+            );
+          })}
+
+          {/* Le point cliqué librement en mer : lecture fraîche et complète. */}
           {point && (
             <CircleMarker
               center={point}
               radius={10}
               pathOptions={{
-                color: couleur,
-                fillColor: couleur,
+                color: couleurPoint,
+                fillColor: couleurPoint,
                 fillOpacity: 0.28,
                 weight: 2.5,
               }}
@@ -93,8 +190,12 @@ export default function CarteScore({ onScore, hauteur = 440 }) {
           )}
         </MapContainer>
       </div>
-      <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-2.5 font-mono text-[0.7rem] tracking-[0.08em] text-muted-foreground uppercase">
-        <span>Cliquez une zone en mer pour la sonder</span>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-4 py-2.5 font-mono text-[0.7rem] tracking-[0.08em] text-muted-foreground uppercase">
+        <span>
+          {nbPropices > 0
+            ? `${nbPropices} zone${nbPropices > 1 ? "s" : ""} propice${nbPropices > 1 ? "s" : ""} (vert) · cliquez la mer pour sonder un autre point`
+            : "Cliquez une zone en mer pour la sonder"}
+        </span>
         <div className="flex items-center gap-3">
           <span
             className="inline-flex items-center gap-1.5 rounded border border-border bg-background/60 px-1.5 py-0.5 text-[0.62rem] normal-case"

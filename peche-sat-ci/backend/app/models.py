@@ -79,6 +79,30 @@ class CatchLog(Base):
     date = Column(DateTime(timezone=True), server_default=func.now())
 
 
+class ZoneScore(Base):
+    """Derniere lecture de la mer connue pour un port, mise a jour par l'envoi
+    matinal et par le rafraichissement a la demande.
+
+    Sert a peindre la carte d'accueil (zones vertes = propices) sans relancer
+    Earth Engine a chaque visite : lent et sous quota.
+    """
+
+    __tablename__ = "zone_scores"
+
+    cle = Column(String, primary_key=True)
+    libelle = Column(String)
+    score = Column(Integer)
+    decision = Column(String)
+    couleur = Column(String)
+    motif = Column(String)
+    chlorophylle_mg_m3 = Column(Float, nullable=True)
+    sst_celsius = Column(Float, nullable=True)
+    vent_m_s = Column(Float, nullable=True)
+    profondeur_m = Column(Integer, nullable=True)
+    sms_simple = Column(String)
+    calcule_le = Column(DateTime(timezone=True), server_default=func.now())
+
+
 class Parametre(Base):
     """Reglages modifiables depuis l'interface, stockes en cle/valeur.
 

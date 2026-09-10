@@ -1,57 +1,73 @@
-"""Zones de sortie de la flotte artisanale ivoirienne.
+"""Ports de peche artisanale de Cote d'Ivoire et zone de mer associee.
 
-Les pecheurs sont rattaches a une zone par un simple nom (Pecheur.zone_rattachement).
-L'envoi matinal a besoin de coordonnees pour interroger le satellite, d'ou cette table.
+Chaque port a deux points :
+  - `cote`  : le debarcadere, sur la terre. Sert a formuler le SMS ("8 km SO du
+              port"). Jamais interroge par le satellite.
+  - `large` : le point de lecture, a une dizaine de kilometres AU LARGE, en
+              pleine eau. Les produits MODIS (chlorophylle) et OISST
+              (temperature) masquent les pixels terrestres et lagunaires ; un
+              point pris trop pres du bord renvoie "DONNEES INDISPONIBLES".
 
-Chaque point est place a une dizaine de kilometres AU LARGE du site de debarquement,
-jamais sur la cote : les produits MODIS (chlorophylle) et OISST (temperature) masquent
-les pixels terrestres, et un point pris sur la plage renvoie systematiquement
-"DONNEES INDISPONIBLES".
+Coordonnees : centre de la localite / du port principal, d'apres les rapports
+FAO / DAP et les donnees publiques (Wikipedia, cartes). A affiner sur le quai
+exact au besoin. Les ports lagunaires (Dabou, Locodjro, Adiake) sont marques
+`lagune` : la lecture est faite en mer, au large de la passe la plus proche.
+
+D'ouest en est.
 """
 
 import math
 import unicodedata
 
-# nom canonique -> (latitude, longitude, libelle affiche)
-ZONES = {
-    "abidjan": (5.10, -3.98, "Abidjan Sud"),
-    "assinie": (5.00, -3.47, "Assinie"),
-    "jacqueville": (5.05, -4.42, "Jacqueville"),
-    "grand-lahou": (5.00, -5.02, "Grand-Lahou"),
-    "fresco": (4.95, -5.57, "Fresco"),
-    "sassandra": (4.83, -6.09, "Sassandra"),
-    "san-pedro": (4.62, -6.63, "San Pedro"),
-    "tabou": (4.30, -7.36, "Tabou"),
+# cle -> (libelle, region, cote (lat, lon), large (lat, lon), type)
+PORTS: dict[str, tuple] = {
+    "tabou":            ("Tabou",                      "Bas-Sassandra", (4.423, -7.352), (4.29, -7.35), "maritime"),
+    "grand-bereby":     ("Grand-Bereby",               "Bas-Sassandra", (4.646, -6.925), (4.52, -6.93), "maritime"),
+    "san-pedro":        ("San Pedro",                  "Bas-Sassandra", (4.742, -6.637), (4.60, -6.63), "maritime"),
+    "sassandra":        ("Sassandra",                  "Gbokle",        (4.950, -6.083), (4.82, -6.08), "maritime"),
+    "fresco":           ("Fresco",                     "Gbokle",        (5.060, -5.567), (4.93, -5.56), "maritime"),
+    "grand-lahou":      ("Grand-Lahou",                "Grands-Ponts",  (5.138, -5.022), (5.00, -5.02), "maritime"),
+    "jacqueville":      ("Jacqueville",                "Grands-Ponts",  (5.201, -4.413), (5.07, -4.42), "maritime"),
+    "dabou":            ("Dabou",                      "Grands-Ponts",  (5.323, -4.377), (5.09, -4.32), "lagune"),
+    "abidjan-vridi":    ("Abidjan - Vridi / Treichville", "Abidjan",    (5.2876, -4.0129), (5.15, -4.00), "maritime"),
+    "abidjan-locodjro": ("Abidjan - Locodjro (PDA)",   "Abidjan",      (5.331, -4.032), (5.15, -4.02), "lagune"),
+    "grand-bassam":     ("Grand-Bassam",               "Sud-Comoe",    (5.196, -3.738), (5.07, -3.74), "maritime"),
+    "adiake":           ("Adiake",                     "Sud-Comoe",    (5.286, -3.304), (5.03, -3.29), "lagune"),
+    "assinie":          ("Assinie-Mafia",              "Sud-Comoe",    (5.133, -3.283), (5.02, -3.28), "maritime"),
 }
 
-# Point de debarquement approximatif sur la cote, en regard de chaque zone.
-# Sert uniquement a formuler le SMS code (distance + cap vers le point vise) ;
-# jamais interroge par le satellite.
-COTE = {
-    "abidjan": (5.25, -3.96),
-    "assinie": (5.13, -3.28),
-    "jacqueville": (5.20, -4.41),
-    "grand-lahou": (5.14, -5.02),
-    "fresco": (5.10, -5.57),
-    "sassandra": (4.95, -6.08),
-    "san-pedro": (4.75, -6.64),
-    "tabou": (4.42, -7.35),
-}
+# Compat : les anciens acces `ZONES[cle] -> (lat, lon, libelle)` (point large) et
+# `COTE[cle] -> (lat, lon)`.
+ZONES = {cle: (large[0], large[1], libelle) for cle, (libelle, _r, _c, large, _t) in PORTS.items()}
+COTE = {cle: cote for cle, (_l, _r, cote, _large, _t) in PORTS.items()}
 
-ZONE_PAR_DEFAUT = "abidjan"
+ZONE_PAR_DEFAUT = "abidjan-vridi"
 
-# Ecritures courantes rencontrees dans les inscriptions, ramenees au nom canonique.
+# Ecritures libres rencontrees dans les inscriptions, ramenees a la cle.
 ALIAS = {
-    "abidjan sud": "abidjan",
-    "vridi": "abidjan",
-    "port-bouet": "abidjan",
-    "portbouet": "abidjan",
-    "abidjan-vridi": "abidjan",
+    "abidjan": "abidjan-vridi",
+    "abidjan sud": "abidjan-vridi",
+    "vridi": "abidjan-vridi",
+    "treichville": "abidjan-vridi",
+    "port-bouet": "abidjan-vridi",
+    "portbouet": "abidjan-vridi",
+    "port bouet": "abidjan-vridi",
+    "locodjro": "abidjan-locodjro",
+    "attecoube": "abidjan-locodjro",
     "grand lahou": "grand-lahou",
     "grandlahou": "grand-lahou",
+    "lahou": "grand-lahou",
+    "lahou-kpanda": "grand-lahou",
     "san pedro": "san-pedro",
     "sanpedro": "san-pedro",
-    "san-pedro": "san-pedro",
+    "grand bereby": "grand-bereby",
+    "grandbereby": "grand-bereby",
+    "grand bassam": "grand-bassam",
+    "grandbassam": "grand-bassam",
+    "bassam": "grand-bassam",
+    "assinie": "assinie",
+    "assinie mafia": "assinie",
+    "adiake": "adiake",
 }
 
 
@@ -66,17 +82,12 @@ def normaliser(nom: str | None) -> str:
 
 
 def resoudre(nom: str | None) -> tuple[str, float, float, str, bool]:
-    """Retourne (cle, latitude, longitude, libelle, reconnue).
+    """Retourne (cle, latitude, longitude, libelle, reconnue) pour le point large.
 
-    Les pecheurs sont inscrits avec une zone en texte libre : "Jacqueville", mais
-    aussi "Port de peche Jacqueville" ou "Port de peche d'Abidjan". On reconnait
-    donc aussi le nom d'une zone CONTENU dans une phrase, sinon un pecheur de
-    Jacqueville recevrait la lecture de la mer d'Abidjan, ce qui est pire que pas
-    de message du tout.
-
-    `reconnue` vaut False quand rien ne correspond : on retombe sur Abidjan et
-    l'appelant doit le signaler plutot que de laisser croire que la lecture
-    concerne la bonne zone.
+    Les pecheurs sont inscrits avec une zone en texte libre ("Jacqueville", mais
+    aussi "Port de peche Jacqueville"). On reconnait donc aussi le nom d'un port
+    CONTENU dans une phrase. `reconnue` vaut False quand rien ne correspond : on
+    retombe sur le port par defaut et l'appelant doit le signaler.
     """
     texte = normaliser(nom)
     if not texte:
@@ -89,7 +100,7 @@ def resoudre(nom: str | None) -> tuple[str, float, float, str, bool]:
         lat, lon, libelle = ZONES[cle]
         return cle, lat, lon, libelle, True
 
-    # 2. le nom d'une zone contenu dans la phrase. Les cles les plus longues
+    # 2. le nom d'un port contenu dans la phrase. Les cles les plus longues
     #    d'abord, pour que "grand lahou" gagne contre un eventuel "lahou".
     candidats: list[tuple[str, str]] = []
     for zone_cle in ZONES:
@@ -119,7 +130,7 @@ def _distance_km(lat1, lon1, lat2, lon2) -> float:
 
 
 def _cap(lat1, lon1, lat2, lon2) -> str:
-    """Cap initial de (1) vers (2), ramene a un point cardinal sur 8 : N, NE, ... NO."""
+    """Cap initial de (1) vers (2), ramene a un point cardinal sur 8."""
     p1, p2 = math.radians(lat1), math.radians(lat2)
     dl = math.radians(lon2 - lon1)
     y = math.sin(dl) * math.cos(p2)
@@ -129,8 +140,8 @@ def _cap(lat1, lon1, lat2, lon2) -> str:
 
 
 def cap_distance_depuis_cote(latitude: float, longitude: float) -> tuple[int, str, str]:
-    """Depuis le point de debarquement le plus proche, distance (km, arrondie) et
-    cap cardinal vers (latitude, longitude). Sert au SMS code."""
+    """Depuis le debarcadere le plus proche : distance (km, arrondie) et cap
+    cardinal vers (latitude, longitude). Sert au SMS code."""
     proche = min(
         COTE.items(),
         key=lambda kv: _distance_km(kv[1][0], kv[1][1], latitude, longitude),
@@ -141,8 +152,17 @@ def cap_distance_depuis_cote(latitude: float, longitude: float) -> tuple[int, st
 
 
 def liste_zones() -> list[dict]:
-    """Les zones exposees a l'interface, pour que personne ne saisisse un nom au hasard."""
+    """Les ports exposes a l'interface : point large + debarcadere + region + type."""
     return [
-        {"cle": cle, "libelle": libelle, "latitude": lat, "longitude": lon}
-        for cle, (lat, lon, libelle) in ZONES.items()
+        {
+            "cle": cle,
+            "libelle": libelle,
+            "region": region,
+            "type": typ,
+            "latitude": large[0],
+            "longitude": large[1],
+            "cote_latitude": cote[0],
+            "cote_longitude": cote[1],
+        }
+        for cle, (libelle, region, cote, large, typ) in PORTS.items()
     ]

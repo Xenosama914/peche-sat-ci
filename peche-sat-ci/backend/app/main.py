@@ -11,6 +11,7 @@ from app.config import ORIGINES_AUTORISEES
 from app.database import Base, engine
 from app.gee_service import init_gee
 from app.routers import (
+    apercu,
     auth,
     cooperative,
     cron,
@@ -81,6 +82,7 @@ app.add_middleware(
 
 app.include_router(pecheurs.router)
 app.include_router(score.router)
+app.include_router(apercu.router)
 app.include_router(sms.router)
 app.include_router(voix.router)
 app.include_router(inbound.router)

@@ -30,6 +30,7 @@ from app.config import CRON_SECRET
 from app.database import get_db
 from app.gee_service import calculer_score
 from app.models import Alerte, Pecheur
+from app.routers.apercu import enregistrer_zone_score
 from app.routers.parametres import lire_parametres
 from app.sms_service import (
     construire_message,
@@ -131,6 +132,10 @@ def envoi_matinal(
                 }
             )
             continue
+
+        # Alimente la carte d'accueil (zones vertes) sans re-solliciter le satellite.
+        enregistrer_zone_score(db, cle, libelle, score)
+        db.commit()
 
         if format_sms == "code":
             texte = construire_message_code(

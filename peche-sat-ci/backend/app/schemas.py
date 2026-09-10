@@ -110,6 +110,30 @@ class RetoursInbound(BaseModel):
     total: int
 
 
+class ApercuZone(BaseModel):
+    cle: str
+    libelle: str
+    region: str
+    type: str  # maritime | lagune
+    latitude: float
+    longitude: float
+    cote_latitude: float
+    cote_longitude: float
+    score: int | None = None
+    decision: str | None = None
+    couleur: str | None = None
+    motif: str | None = None
+    sms_simple: str | None = None
+    calcule_le: datetime | None = None
+    ancienne: bool = False
+
+
+class ApercuZones(BaseModel):
+    zones: list[ApercuZone]
+    calcule_le: datetime | None = None
+    rafraichissement: bool = False
+
+
 class ConfianceZone(BaseModel):
     cle: str
     libelle: str

@@ -1,27 +1,14 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CircleNotch, UserPlus } from "@phosphor-icons/react";
 import { toast } from "sonner";
 
-import { inscrirePecheur } from "@/api/client";
+import { inscrirePecheur, listerZones } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
 const CHAMPS_VIDES = { nom: "", telephone: "", type_pirogue: "", zone_rattachement: "" };
-
-// Zones connues du moteur. Un pêcheur rattaché hors de cette liste recevrait la
-// lecture d'une autre mer, donc on propose au lieu de laisser deviner.
-const ZONES = [
-  "Abidjan",
-  "Assinie",
-  "Jacqueville",
-  "Grand-Lahou",
-  "Fresco",
-  "Sassandra",
-  "San Pédro",
-  "Tabou",
-];
 
 function Champ({ id, label, children }) {
   return (
@@ -36,6 +23,13 @@ export default function FormulaireInscription({ onInscrit }) {
   const [champs, setChamps] = useState(CHAMPS_VIDES);
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState(null);
+  const [zones, setZones] = useState([]);
+
+  useEffect(() => {
+    listerZones()
+      .then((z) => setZones(z.map((x) => x.libelle)))
+      .catch(() => setZones([]));
+  }, []);
 
   function maj(cle, valeur) {
     setChamps((c) => ({ ...c, [cle]: valeur }));
@@ -104,7 +98,7 @@ export default function FormulaireInscription({ onInscrit }) {
               placeholder="Jacqueville"
             />
             <datalist id="zones-connues">
-              {ZONES.map((z) => (
+              {zones.map((z) => (
                 <option key={z} value={z} />
               ))}
             </datalist>
