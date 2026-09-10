@@ -1,18 +1,60 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { CheckCircle, ChatDots, CircleNotch, PaperPlaneTilt } from "@phosphor-icons/react";
 
-import { envoyerAlerteSms } from "@/api/client";
+import { envoyerAlerteSms, listerZones } from "@/api/client";
 import { enPhraseVocale } from "@/lib/vocal";
 import BoutonEcoute from "@/components/BoutonEcoute";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
-export default function EnvoiSMS({ pecheur, point }) {
+function sansAccent(s) {
+  return (s || "")
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase();
+}
+
+// Devine la zone d'un pêcheur à partir de son texte libre de rattachement.
+function zonePour(pecheur, zones) {
+  if (!pecheur?.zone_rattachement) return null;
+  const t = sansAccent(pecheur.zone_rattachement);
+  const trouve = zones.find(
+    (z) => t.includes(sansAccent(z.libelle)) || sansAccent(z.libelle).includes(t),
+  );
+  return trouve?.cle || null;
+}
+
+export default function EnvoiSMS({ pecheur }) {
+  const [zones, setZones] = useState([]);
+  const [zoneCle, setZoneCle] = useState("");
   const [envoi, setEnvoi] = useState(false);
   const [resultat, setResultat] = useState(null);
   const [erreur, setErreur] = useState(null);
 
-  const pret = Boolean(pecheur && point);
+  useEffect(() => {
+    listerZones()
+      .then(setZones)
+      .catch(() => setZones([]));
+  }, []);
+
+  // À chaque changement de pêcheur (ou quand les zones arrivent), on présélectionne
+  // la zone de rattachement du pêcheur, sinon la première.
+  useEffect(() => {
+    if (!zones.length) return;
+    setResultat(null);
+    setErreur(null);
+    setZoneCle(zonePour(pecheur, zones) || zones[0].cle);
+  }, [pecheur, zones]);
+
+  const zone = zones.find((z) => z.cle === zoneCle) || null;
+  const pret = Boolean(pecheur && zone);
 
   async function handleEnvoyer() {
     setEnvoi(true);
@@ -21,9 +63,9 @@ export default function EnvoiSMS({ pecheur, point }) {
     try {
       const reponse = await envoyerAlerteSms({
         pecheur_id: pecheur.id,
-        zone: "Point sélectionné",
-        latitude: point.lat,
-        longitude: point.lng,
+        zone: zone.libelle,
+        latitude: zone.latitude,
+        longitude: zone.longitude,
       });
       setResultat(reponse);
     } catch (err) {
@@ -39,19 +81,37 @@ export default function EnvoiSMS({ pecheur, point }) {
         <h2 className="text-[1.2rem]">Prévenir un pêcheur maintenant</h2>
 
         <p className="mt-2 mb-4 text-sm text-muted-foreground">
-          {pret ? (
+          {pecheur ? (
             <>
               Le message partira vers{" "}
-              <span className="text-foreground">{pecheur.nom}</span> au{" "}
-              <span className="font-mono text-[0.85rem]">{pecheur.telephone}</span>, pour la
-              zone sondée sur la carte d'accueil.
+              <span className="font-medium text-foreground">{pecheur.nom}</span>{" "}
+              <span className="font-mono text-[0.85rem]">({pecheur.telephone})</span>, pour
+              la zone choisie ci-dessous. L'envoi matinal, lui, part seul chaque matin.
             </>
           ) : (
-            "Choisissez un pêcheur dans la liste, puis sondez un point sur la carte d'accueil. L'envoi matinal, lui, part seul chaque matin."
+            "Choisissez d'abord un pêcheur dans la liste ci-dessus (cliquez sur sa ligne)."
           )}
         </p>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="min-w-[220px] flex-1">
+            <label className="etiquette" htmlFor="zone-envoi">
+              Zone à lire
+            </label>
+            <Select value={zoneCle} onValueChange={setZoneCle} disabled={!pecheur || !zones.length}>
+              <SelectTrigger id="zone-envoi" className="w-full">
+                <SelectValue placeholder="Choisir une zone" />
+              </SelectTrigger>
+              <SelectContent>
+                {zones.map((z) => (
+                  <SelectItem key={z.cle} value={z.cle}>
+                    {z.libelle}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
           <Button onClick={handleEnvoyer} disabled={!pret || envoi}>
             {envoi ? <CircleNotch className="animate-spin" /> : <PaperPlaneTilt />}
             Envoyer l'alerte

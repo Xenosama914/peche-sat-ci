@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowsClockwise, CircleNotch } from "@phosphor-icons/react";
+import { ArrowsClockwise, CheckCircle, Circle, CircleNotch } from "@phosphor-icons/react";
 
 import { listerPecheurs } from "@/api/client";
 import { Button } from "@/components/ui/button";
@@ -41,9 +41,7 @@ export default function ListePecheurs({ onSelectionner, pecheurSelectionneId, ra
         <span className="font-mono text-[0.7rem] tracking-[0.1em] text-muted-foreground uppercase">
           {chargement
             ? "Chargement"
-            : `${pecheurs.length} pêcheur${pecheurs.length > 1 ? "s" : ""} inscrit${
-                pecheurs.length > 1 ? "s" : ""
-              }`}
+            : `${pecheurs.length} pêcheur${pecheurs.length > 1 ? "s" : ""} · cliquez une ligne pour la choisir`}
         </span>
         <Button variant="ghost" size="sm" onClick={charger} disabled={chargement}>
           <ArrowsClockwise className={chargement ? "animate-spin" : ""} />
@@ -72,6 +70,7 @@ export default function ListePecheurs({ onSelectionner, pecheurSelectionneId, ra
           <Table>
             <TableHeader>
               <TableRow>
+                <TableHead className="w-9" />
                 <TableHead>Nom</TableHead>
                 <TableHead>Téléphone</TableHead>
                 <TableHead>Pirogue</TableHead>
@@ -89,7 +88,22 @@ export default function ListePecheurs({ onSelectionner, pecheurSelectionneId, ra
                     onClick={() => onSelectionner?.(p)}
                     data-state={selectionne ? "selected" : undefined}
                     className="cursor-pointer"
+                    style={
+                      selectionne
+                        ? {
+                            background: "color-mix(in oklch, var(--primary) 10%, white)",
+                            boxShadow: "inset 3px 0 0 var(--primary)",
+                          }
+                        : undefined
+                    }
                   >
+                    <TableCell className="pl-3">
+                      {selectionne ? (
+                        <CheckCircle size={18} weight="fill" className="text-primary" />
+                      ) : (
+                        <Circle size={18} className="text-muted-foreground/50" />
+                      )}
+                    </TableCell>
                     <TableCell className="font-medium text-foreground">{p.nom}</TableCell>
                     <TableCell className="font-mono text-[0.82rem]">{p.telephone}</TableCell>
                     <TableCell className="text-muted-foreground">

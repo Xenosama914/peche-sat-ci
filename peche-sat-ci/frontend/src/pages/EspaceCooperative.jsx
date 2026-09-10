@@ -50,9 +50,13 @@ function couleurDecision(d) {
   return COULEUR_DECISION[d] || "var(--chart-5)";
 }
 
+// Compte de démonstration pré-rempli : il suffit de valider pour entrer.
+const DEMO_EMAIL = "admin@coop-abidjan.ci";
+const DEMO_MDP = "coop-abidjan";
+
 function FormulaireConnexion({ onConnecte }) {
-  const [email, setEmail] = useState("");
-  const [motDePasse, setMotDePasse] = useState("");
+  const [email, setEmail] = useState(DEMO_EMAIL);
+  const [motDePasse, setMotDePasse] = useState(DEMO_MDP);
   const [erreur, setErreur] = useState(null);
   const [envoi, setEnvoi] = useState(false);
 
@@ -110,6 +114,9 @@ function FormulaireConnexion({ onConnecte }) {
             {envoi && <CircleNotch className="animate-spin" />}
             Se connecter
           </Button>
+          <p className="text-center text-[0.72rem] text-muted-foreground">
+            Compte de démonstration déjà saisi — cliquez pour entrer.
+          </p>
         </form>
       </CardContent>
     </Card>
