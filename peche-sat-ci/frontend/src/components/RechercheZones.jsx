@@ -1,5 +1,7 @@
 import { ArrowsClockwise, CircleNotch, MagnifyingGlass } from "@phosphor-icons/react";
 
+import { useApp } from "@/context/AppContext";
+import { decisionLabel } from "@/lib/statut";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -11,16 +13,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-function fraicheur(iso) {
-  if (!iso) return "Zones pas encore lues";
+function fraicheur(iso, t) {
+  if (!iso) return t.searchZones.freshNever;
   const h = (Date.now() - new Date(iso).getTime()) / 3_600_000;
-  if (h < 1) return "Zones lues il y a moins d'une heure";
-  if (h < 24) return `Zones lues il y a ${Math.round(h)} h`;
-  return `Zones lues il y a ${Math.round(h / 24)} j`;
+  if (h < 1) return t.searchZones.freshLessHour;
+  if (h < 24) return t.searchZones.freshHours.replace("{n}", Math.round(h));
+  return t.searchZones.freshDays.replace("{n}", Math.round(h / 24));
 }
 
-// Recherche d'un port + filtre « propices seulement » + rafraîchissement.
-// Les ports sont groupés par région, d'ouest en est.
 export default function RechercheZones({
   zones,
   calculeLe,
@@ -31,6 +31,8 @@ export default function RechercheZones({
   onRafraichir,
   rafraichissement,
 }) {
+  const { t } = useApp();
+
   const parRegion = [];
   for (const z of zones) {
     let g = parRegion.find((x) => x.region === z.region);
@@ -43,16 +45,16 @@ export default function RechercheZones({
   const nbPropices = zones.filter((z) => z.decision === "PARTEZ").length;
 
   return (
-    <div className="rounded-lg border border-border bg-card p-4">
+    <div className="rounded-xl border border-border bg-card p-4">
       <div className="flex flex-wrap items-end gap-3">
         <div className="min-w-[220px] flex-1">
           <label className="etiquette flex items-center gap-1.5" htmlFor="recherche-port">
             <MagnifyingGlass size={12} />
-            Chercher un port de pêche artisanale
+            {t.searchZones.label}
           </label>
           <Select value={portFocus || ""} onValueChange={onPortFocus}>
             <SelectTrigger id="recherche-port" className="w-full">
-              <SelectValue placeholder="Choisir un port…" />
+              <SelectValue placeholder={t.searchZones.placeholder} />
             </SelectTrigger>
             <SelectContent>
               {parRegion.map((g) => (
@@ -61,7 +63,7 @@ export default function RechercheZones({
                   {g.ports.map((z) => (
                     <SelectItem key={z.cle} value={z.cle}>
                       {z.libelle}
-                      {z.decision ? ` — ${z.decision}` : ""}
+                      {z.decision ? ` - ${decisionLabel(z.decision, t)}` : ""}
                     </SelectItem>
                   ))}
                 </SelectGroup>
@@ -74,9 +76,8 @@ export default function RechercheZones({
           type="button"
           variant={propices ? "default" : "outline"}
           onClick={() => onPropices(!propices)}
-          title="N'afficher que les zones où la pêche est propice (vert)"
         >
-          Zones propices ({nbPropices})
+          {t.searchZones.favorableOnly} ({nbPropices})
         </Button>
 
         <Button
@@ -90,13 +91,13 @@ export default function RechercheZones({
           ) : (
             <ArrowsClockwise />
           )}
-          {rafraichissement ? "Lecture des zones…" : "Lire les zones"}
+          {rafraichissement ? t.searchZones.refreshBusy : t.searchZones.refreshIdle}
         </Button>
       </div>
 
-      <p className="mt-2 font-mono text-[0.68rem] text-muted-foreground">
-        {fraicheur(calculeLe)}
-        {rafraichissement && " · lecture satellite en cours, environ 1 minute"}
+      <p className="mt-2 font-mono text-[0.7rem] text-muted-foreground">
+        {fraicheur(calculeLe, t)}
+        {rafraichissement && ` (${t.searchZones.refreshingHint})`}
       </p>
     </div>
   );

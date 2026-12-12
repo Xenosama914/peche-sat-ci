@@ -1,32 +1,30 @@
-// Petits formateurs partagés. Locale fr, jamais de tiret cadratin dans le rendu.
+const NBSP = "\u00A0";
 
-const NBSP = " ";
-
-export function nombre(valeur, decimales = 0) {
+export function nombre(valeur, decimales = 0, lang = "fr") {
   if (valeur == null || Number.isNaN(valeur)) return "--";
-  return valeur.toLocaleString("fr-FR", {
+  return Number(valeur).toLocaleString(lang === "en" ? "en-US" : "fr-FR", {
     minimumFractionDigits: decimales,
     maximumFractionDigits: decimales,
   });
 }
 
-export function mesure(valeur, unite, decimales = 2) {
+export function mesure(valeur, unite, decimales = 2, lang = "fr") {
   if (valeur == null || Number.isNaN(valeur)) return "--";
-  return `${nombre(valeur, decimales)}${NBSP}${unite}`;
+  return unite ? `${nombre(valeur, decimales, lang)}${NBSP}${unite}` : nombre(valeur, decimales, lang);
 }
 
-export function dateCourte(iso) {
+export function dateCourte(iso, lang = "fr") {
   if (!iso) return "--";
-  return new Date(iso).toLocaleDateString("fr-FR", {
+  return new Date(iso).toLocaleDateString(lang === "en" ? "en-US" : "fr-FR", {
     day: "2-digit",
     month: "short",
     year: "numeric",
   });
 }
 
-export function dateHeure(iso) {
+export function dateHeure(iso, lang = "fr") {
   if (!iso) return "--";
-  return new Date(iso).toLocaleString("fr-FR", {
+  return new Date(iso).toLocaleString(lang === "en" ? "en-US" : "fr-FR", {
     day: "2-digit",
     month: "2-digit",
     hour: "2-digit",

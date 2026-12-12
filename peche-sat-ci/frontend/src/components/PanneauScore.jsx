@@ -1,13 +1,12 @@
 import { CloudFog, StackSimple, Warning } from "@phosphor-icons/react";
 
+import { useApp } from "@/context/AppContext";
 import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import BoutonEcoute from "@/components/BoutonEcoute";
 import DecisionBadge from "@/components/DecisionBadge";
-import { mesure, joursDepuis } from "@/lib/format";
+import { joursDepuis, mesure } from "@/lib/format";
 
-// Ce que le pêcheur reçoit vraiment : le SMS clair renvoyé par le moteur, ou à
-// défaut une phrase reconstruite.
 function messagePecheur(score) {
   if (!score) return "";
   return score.sms_simple || `Pêche-Sat CI. ${score.zone}. ${score.decision}.`;
@@ -26,22 +25,19 @@ function Ligne({ libelle, valeur }) {
   );
 }
 
-// Le résultat d'une lecture de la mer. Placeholder, chargement et résultat :
-// les trois états sont ici, aucun n'est laissé au hasard.
 export default function PanneauScore({ score, chargement, erreur }) {
+  const { lang, t } = useApp();
   const ageChlA = score ? joursDepuis(score.donnees_du) : null;
   const chlADepassee = ageChlA != null && ageChlA > SEUIL_ANCIEN_JOURS;
 
   return (
-    <Card>
+    <Card className="h-full rounded-xl">
       <CardContent className="p-5">
         <p className="font-mono text-[0.7rem] tracking-[0.14em] text-muted-foreground uppercase">
-          Résultat
+          {t.scorePanel.heading}
         </p>
 
-        {erreur && (
-          <p className="alerte alerte-erreur mt-3">{erreur}</p>
-        )}
+        {erreur && <p className="alerte alerte-erreur mt-3">{erreur}</p>}
 
         {!erreur && chargement && (
           <div className="mt-4 space-y-3">
@@ -52,8 +48,8 @@ export default function PanneauScore({ score, chargement, erreur }) {
         )}
 
         {!erreur && !chargement && !score && (
-          <p className="mt-3 text-sm text-muted-foreground">
-            Aucune zone sondée. Cliquez un point en mer sur la carte, la lecture s'affiche ici.
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+            {t.scorePanel.empty}
           </p>
         )}
 
@@ -63,10 +59,10 @@ export default function PanneauScore({ score, chargement, erreur }) {
               <DecisionBadge valeur={score.decision} />
               <span
                 className="inline-flex items-center gap-1.5 rounded-md border border-border bg-secondary/60 px-2 py-1 font-mono text-[0.64rem] tracking-[0.06em] text-muted-foreground uppercase"
-                title="Score fusionné : couleur de l'eau (Chl-a), front thermique (gradient SST), relief du fond (bathymétrie) et vent."
+                title={t.map.fusionTitle}
               >
                 <StackSimple size={12} weight="bold" />
-                Fusion multi-source
+                {t.map.fusionBadge}
               </span>
             </div>
 
@@ -74,21 +70,21 @@ export default function PanneauScore({ score, chargement, erreur }) {
               <span className="text-[2.6rem] leading-none font-semibold tabular-nums tracking-[-0.02em]">
                 {score.score}
               </span>
-              <span className="font-mono text-[0.7rem] tracking-[0.12em] text-muted-foreground">
+              <span className="font-mono text-[0.72rem] tracking-[0.12em] text-muted-foreground">
                 / 100
               </span>
             </div>
 
             <p className="text-sm text-muted-foreground">{score.message}</p>
 
-            <div className="rounded-md border border-border bg-background/60 p-3">
+            <div className="rounded-lg border border-border bg-background/60 p-3">
               <p className="font-mono text-[0.6rem] tracking-[0.1em] text-muted-foreground uppercase">
-                SMS envoyé au pêcheur
+                {t.scorePanel.smsLabel}
               </p>
               <p className="mt-1.5 font-mono text-[0.82rem] text-foreground">
                 {messagePecheur(score)}
               </p>
-              <div className="mt-2">
+              <div className="mt-2.5">
                 <BoutonEcoute texte={messagePecheur(score)} size="sm" />
               </div>
             </div>
@@ -96,47 +92,57 @@ export default function PanneauScore({ score, chargement, erreur }) {
             {score.couche_optique === false && (
               <div className="alerte alerte-attente">
                 <CloudFog size={16} className="mt-0.5 shrink-0" />
-                <span>
-                  Couche optique (couleur de l'eau) masquée par les nuages. Le
-                  score s'appuie sur la bathymétrie et le vent, qui restent
-                  lisibles. Il ne disparaît pas, il se dégrade.
-                </span>
+                <span>{t.scorePanel.cloudAlert}</span>
               </div>
             )}
 
             <Separator />
 
             <div className="divide-y divide-border">
-              <Ligne libelle="Chlorophylle" valeur={mesure(score.chlorophylle_mg_m3, "mg/m³", 2)} />
-              <Ligne libelle="Température" valeur={mesure(score.sst_celsius, "°C", 1)} />
               <Ligne
-                libelle="Front thermique"
+                libelle={t.scorePanel.chla}
+                valeur={mesure(score.chlorophylle_mg_m3, "mg/m3", 2, lang)}
+              />
+              <Ligne
+                libelle={t.scorePanel.sst}
+                valeur={mesure(score.sst_celsius, "°C", 1, lang)}
+              />
+              <Ligne
+                libelle={t.scorePanel.front}
                 valeur={score.front_thermique || "--"}
               />
               <Ligne
-                libelle="Fond (bathymétrie)"
+                libelle={t.scorePanel.depth}
                 valeur={
                   score.profondeur_m == null
                     ? "--"
-                    : `${mesure(score.profondeur_m, "m", 0)} · ${score.sur_plateau || ""}`
+                    : `${mesure(score.profondeur_m, "m", 0, lang)} (${score.sur_plateau || ""})`
                 }
               />
-              <Ligne libelle="Vent" valeur={mesure(score.vent_m_s, "m/s", 1)} />
+              <Ligne
+                libelle={t.scorePanel.wind}
+                valeur={mesure(score.vent_m_s, "m/s", 1, lang)}
+              />
             </div>
 
             {chlADepassee && (
               <div className="alerte alerte-attente">
                 <Warning size={16} className="mt-0.5 shrink-0" />
                 <span>
-                  Chlorophylle ancienne de {ageChlA} jours (capteur non réactualisé depuis
-                  le {score.donnees_du}). Le vent et la température restent à jour.
+                  {t.scorePanel.oldChlaAlert
+                    .replace("{days}", ageChlA)
+                    .replace("{date}", score.donnees_du)}
                 </span>
               </div>
             )}
 
             <div className="space-y-0.5 font-mono text-[0.68rem] tracking-[0.06em] text-muted-foreground uppercase">
-              {score.donnees_du && <p>Chlorophylle : donnée du {score.donnees_du}</p>}
-              {score.sst_du && <p>Température : donnée du {score.sst_du}</p>}
+              {score.donnees_du && (
+                <p>{t.scorePanel.chlaDate.replace("{date}", score.donnees_du)}</p>
+              )}
+              {score.sst_du && (
+                <p>{t.scorePanel.sstDate.replace("{date}", score.sst_du)}</p>
+              )}
             </div>
           </div>
         )}

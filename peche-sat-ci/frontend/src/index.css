@@ -124,6 +124,8 @@
   --sidebar-ring: oklch(0.72 0.13 65);
 
   /* ---- jetons sémantiques de décision, réutilisables hors shadcn ---- */
+  --soleil: oklch(0.75 0.14 55);
+  --soleil-sur: color-mix(in oklch, var(--soleil) 14%, var(--card));
   --statut-partez: oklch(0.74 0.13 158);
   --statut-partez-sur: color-mix(in oklch, var(--statut-partez) 16%, var(--card));
   --statut-attendez: oklch(0.75 0.13 68);

@@ -3,7 +3,9 @@ import { Alarm } from "@phosphor-icons/react";
 import { toast } from "sonner";
 
 import { listerPecheurs, obtenirApercuZones, rafraichirZones } from "@/api/client";
+import { useApp } from "@/context/AppContext";
 import { nombre } from "@/lib/format";
+import { decisionLabel } from "@/lib/statut";
 import Reveal from "@/components/Reveal";
 import CarteScore from "@/components/CarteScore";
 import PanneauScore from "@/components/PanneauScore";
@@ -11,7 +13,7 @@ import RechercheZones from "@/components/RechercheZones";
 
 function Tuile({ label, valeur, note }) {
   return (
-    <div className="rounded-lg border border-border bg-card p-4">
+    <div className="rounded-xl border border-border bg-card p-4">
       <p className="font-mono text-[0.64rem] tracking-[0.12em] text-muted-foreground uppercase">
         {label}
       </p>
@@ -24,6 +26,7 @@ function Tuile({ label, valeur, note }) {
 }
 
 export default function Accueil({ score, onScore }) {
+  const { lang, t } = useApp();
   const [flotte, setFlotte] = useState(null);
   const [apercu, setApercu] = useState([]);
   const [calculeLe, setCalculeLe] = useState(null);
@@ -45,27 +48,25 @@ export default function Accueil({ score, onScore }) {
     obtenirApercuZones().then(appliquer).catch(() => {});
   }, []);
 
-  // Pendant un rafraîchissement (tâche de fond côté moteur, ~2 min), on interroge
-  // l'aperçu jusqu'à ce qu'il repasse à `rafraichissement: false`.
   useEffect(() => {
     if (!rafraichissement) return;
     const debut = Date.now();
-    const t = setInterval(async () => {
+    const timer = setInterval(async () => {
       try {
         const a = appliquer(await obtenirApercuZones());
         if (!a.rafraichissement || Date.now() - debut > 240_000) {
-          clearInterval(t);
+          clearInterval(timer);
           const verts = a.zones.filter((z) => z.decision === "PARTEZ").length;
-          toast.success("Zones relues", {
-            description: `${verts} zone${verts > 1 ? "s" : ""} propice${verts > 1 ? "s" : ""} à la pêche aujourd'hui.`,
+          toast.success(t.accueil.zonesRefreshedTitle, {
+            description: t.accueil.zonesRefreshedDesc.replace("{n}", verts),
           });
         }
       } catch {
-        /* on retentera au prochain tick */
+        /* retry on next tick */
       }
     }, 10_000);
-    return () => clearInterval(t);
-  }, [rafraichissement]);
+    return () => clearInterval(timer);
+  }, [rafraichissement, t]);
 
   async function rafraichir() {
     setRafraichissement(true);
@@ -73,54 +74,68 @@ export default function Accueil({ score, onScore }) {
       appliquer(await rafraichirZones());
     } catch {
       setRafraichissement(false);
-      toast.error("La lecture des zones n'a pas pu démarrer. Réessayez.");
+      toast.error(t.accueil.zonesRefreshError);
     }
   }
 
   const actifs = flotte?.filter((p) => p.statut === "actif").length ?? null;
-  const zonesFlotte = flotte
-    ? new Set(flotte.map((p) => p.zone_rattachement).filter(Boolean)).size
-    : null;
   const nbPropices = apercu.filter((z) => z.decision === "PARTEZ").length;
 
   return (
     <div className="space-y-7">
       <Reveal>
-        <h1 className="text-[clamp(1.6rem,3vw,2.2rem)]">
-          Sondez une zone avant de faire partir quelqu'un.
+        <p className="font-mono text-[0.7rem] tracking-[0.16em] text-primary uppercase">
+          {t.accueil.eyebrow}
+        </p>
+        <h1 className="mt-2 text-[clamp(1.65rem,3vw,2.35rem)]">
+          {t.accueil.title}
         </h1>
-        <p className="mt-3 max-w-[60ch] text-sm text-muted-foreground">
-          La carte montre tous les ports : en vert, les zones où la pêche est propice
-          aujourd'hui. Cherchez un port, ou cliquez un point en mer pour une lecture fraîche.
+        <p className="mt-3 max-w-[62ch] text-sm leading-relaxed text-muted-foreground">
+          {t.accueil.subtitle}
         </p>
       </Reveal>
 
       <Reveal delay={0.05}>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           <Tuile
-            label="Pêcheurs actifs"
-            valeur={actifs == null ? "--" : nombre(actifs)}
-            note={flotte ? `${nombre(flotte.length)} inscrits au total` : null}
+            label={t.accueil.kpiFishermen}
+            valeur={actifs == null ? "--" : nombre(actifs, 0, lang)}
+            note={
+              flotte
+                ? t.accueil.kpiFishermenSub.replace("{n}", nombre(flotte.length, 0, lang))
+                : null
+            }
           />
           <Tuile
-            label="Zones propices"
-            valeur={apercu.length ? nombre(nbPropices) : "--"}
-            note={apercu.length ? `sur ${nombre(apercu.length)} ports suivis` : "Lecture des zones à lancer"}
+            label={t.accueil.kpiFavorable}
+            valeur={apercu.length ? nombre(nbPropices, 0, lang) : "--"}
+            note={
+              apercu.length
+                ? t.accueil.kpiFavorableSub.replace("{n}", nombre(apercu.length, 0, lang))
+                : t.accueil.kpiFavorableEmpty
+            }
           />
           <Tuile
-            label="Dernière sonde"
+            label={t.accueil.kpiLastProbe}
             valeur={score ? score.score : "--"}
-            note={score ? score.decision : "Aucun point sondé"}
+            note={
+              score
+                ? decisionLabel(score.decision, t)
+                : t.accueil.kpiLastProbeEmpty
+            }
           />
           <div
-            className="flex flex-col justify-between rounded-lg border p-4"
+            className="flex flex-col justify-between rounded-xl border p-4"
             style={{
-              borderColor: "color-mix(in oklch, var(--soleil) 30%, transparent)",
+              borderColor: "color-mix(in oklch, var(--soleil) 32%, transparent)",
               background: "var(--soleil-sur)",
             }}
           >
-            <p className="font-mono text-[0.64rem] tracking-[0.12em] uppercase" style={{ color: "var(--soleil)" }}>
-              Envoi matinal
+            <p
+              className="font-mono text-[0.64rem] tracking-[0.12em] uppercase"
+              style={{ color: "var(--soleil)" }}
+            >
+              {t.accueil.kpiDispatch}
             </p>
             <div className="mt-2 flex items-center gap-2">
               <Alarm size={20} weight="fill" style={{ color: "var(--soleil)" }} />
@@ -129,7 +144,7 @@ export default function Accueil({ score, onScore }) {
               </span>
             </div>
             <p className="mt-2 text-[0.72rem] text-muted-foreground">
-              Heure d'Abidjan, automatique
+              {t.accueil.kpiDispatchSub}
             </p>
           </div>
         </div>
@@ -149,8 +164,8 @@ export default function Accueil({ score, onScore }) {
       </Reveal>
 
       <Reveal delay={0.15}>
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
-          <div className="lg:col-span-2">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="lg:col-span-8">
             <CarteScore
               onScore={onScore}
               zones={apercu}
@@ -158,7 +173,9 @@ export default function Accueil({ score, onScore }) {
               propicesUniquement={propices}
             />
           </div>
-          <PanneauScore score={score} />
+          <div className="lg:col-span-4">
+            <PanneauScore score={score} />
+          </div>
         </div>
       </Reveal>
     </div>

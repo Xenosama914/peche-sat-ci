@@ -3,6 +3,7 @@ import { CircleNotch, UserPlus } from "@phosphor-icons/react";
 import { toast } from "sonner";
 
 import { inscrirePecheur, listerZones } from "@/api/client";
+import { useApp } from "@/context/AppContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -20,6 +21,7 @@ function Champ({ id, label, children }) {
 }
 
 export default function FormulaireInscription({ onInscrit }) {
+  const { t } = useApp();
   const [champs, setChamps] = useState(CHAMPS_VIDES);
   const [envoi, setEnvoi] = useState(false);
   const [erreur, setErreur] = useState(null);
@@ -42,60 +44,60 @@ export default function FormulaireInscription({ onInscrit }) {
     try {
       const pecheur = await inscrirePecheur(champs);
       setChamps(CHAMPS_VIDES);
-      toast.success(`${pecheur.nom} est inscrit`, {
-        description: "Il recevra son mot au prochain envoi matinal.",
+      toast.success(t.flotte.registerSuccessTitle.replace("{name}", pecheur.nom), {
+        description: t.flotte.registerSuccessDesc,
       });
       onInscrit?.(pecheur);
     } catch (err) {
-      setErreur(err.response?.data?.detail || "L'inscription a échoué. Réessayez.");
+      setErreur(err.response?.data?.detail || t.flotte.registerError);
     } finally {
       setEnvoi(false);
     }
   }
 
   return (
-    <Card>
+    <Card className="rounded-xl">
       <CardContent className="p-5">
-        <h2 className="text-[1.2rem]">Inscrire un pêcheur</h2>
+        <h2 className="text-[1.2rem]">{t.flotte.registerTitle}</h2>
         <p className="mt-1 mb-5 text-sm text-muted-foreground">
-          Il recevra son mot chaque matin.
+          {t.flotte.registerSub}
         </p>
 
         <form onSubmit={handleSubmit} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <Champ id="p-nom" label="Nom complet">
+          <Champ id="p-nom" label={t.flotte.nameLabel}>
             <Input
               id="p-nom"
               required
               value={champs.nom}
               onChange={(e) => maj("nom", e.target.value)}
-              placeholder="Kouassi Yao"
+              placeholder={t.flotte.namePlaceholder}
             />
           </Champ>
-          <Champ id="p-tel" label="Téléphone">
+          <Champ id="p-tel" label={t.flotte.phoneLabel}>
             <Input
               id="p-tel"
               required
               inputMode="tel"
               value={champs.telephone}
               onChange={(e) => maj("telephone", e.target.value)}
-              placeholder="07 00 00 00 00"
+              placeholder={t.flotte.phonePlaceholder}
             />
           </Champ>
-          <Champ id="p-pirogue" label="Type de pirogue">
+          <Champ id="p-pirogue" label={t.flotte.boatLabel}>
             <Input
               id="p-pirogue"
               value={champs.type_pirogue}
               onChange={(e) => maj("type_pirogue", e.target.value)}
-              placeholder="Pirogue motorisée"
+              placeholder={t.flotte.boatPlaceholder}
             />
           </Champ>
-          <Champ id="p-zone" label="Zone de sortie">
+          <Champ id="p-zone" label={t.flotte.zoneLabel}>
             <Input
               id="p-zone"
               list="zones-connues"
               value={champs.zone_rattachement}
               onChange={(e) => maj("zone_rattachement", e.target.value)}
-              placeholder="Jacqueville"
+              placeholder={t.flotte.zonePlaceholder}
             />
             <datalist id="zones-connues">
               {zones.map((z) => (
@@ -109,7 +111,7 @@ export default function FormulaireInscription({ onInscrit }) {
           <div className="sm:col-span-2">
             <Button type="submit" disabled={envoi}>
               {envoi ? <CircleNotch className="animate-spin" /> : <UserPlus />}
-              Inscrire
+              {t.flotte.registerBtn}
             </Button>
           </div>
         </form>

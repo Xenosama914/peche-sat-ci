@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CircleNotch, StackSimple, Waves, X } from "@phosphor-icons/react";
 
 import { listerZones, obtenirConfianceZones, obtenirScore } from "@/api/client";
+import { useApp } from "@/context/AppContext";
 import { mesure } from "@/lib/format";
 import { enPhraseVocale } from "@/lib/vocal";
 import Reveal from "@/components/Reveal";
@@ -26,11 +27,13 @@ function smsCode(s) {
   }`;
 }
 
-// Indice de confiance terrain : part pondérée de bons retours pêcheurs sur la
-// zone (30-45 j). Ce n'est pas un modèle, c'est l'agrégation des réponses SMS.
-function JaugeConfiance({ indice, retours }) {
+function JaugeConfiance({ indice, retours, t }) {
   if (!retours) {
-    return <span className="font-mono text-[0.72rem] text-muted-foreground">aucun retour</span>;
+    return (
+      <span className="font-mono text-[0.72rem] text-muted-foreground">
+        {t.sorties.noFeedback}
+      </span>
+    );
   }
   const jeton =
     indice >= 60
@@ -39,23 +42,21 @@ function JaugeConfiance({ indice, retours }) {
         ? "var(--statut-attendez)"
         : "var(--statut-evitez)";
   return (
-    <div className="flex items-center justify-end gap-2">
-      <div className="h-1.5 w-16 overflow-hidden rounded-full bg-secondary">
-        <div className="h-full rounded-full" style={{ width: `${indice}%`, background: jeton }} />
-      </div>
-      <span className="font-mono text-[0.8rem] tabular-nums" style={{ color: jeton }}>
-        {indice}
+    <div className="inline-flex items-center justify-end gap-2">
+      <span
+        className="font-mono text-[0.82rem] font-semibold tabular-nums"
+        style={{ color: jeton }}
+      >
+        {indice}%
       </span>
-      <span className="font-mono text-[0.64rem] text-muted-foreground tabular-nums">
+      <span className="font-mono text-[0.68rem] text-muted-foreground tabular-nums">
         ({retours})
       </span>
     </div>
   );
 }
 
-// Panneau de détail d'une zone sondée : la lecture fusionnée en entier, plus une
-// grande jauge d'indice de confiance terrain.
-function PanneauDetailZone({ zone, score, conf, onFermer }) {
+function PanneauDetailZone({ zone, score, conf, onFermer, lang, t }) {
   const indice = conf?.indice_confiance ?? 0;
   const retours = conf?.retours ?? 0;
   const jeton =
@@ -66,7 +67,7 @@ function PanneauDetailZone({ zone, score, conf, onFermer }) {
         : "var(--statut-evitez)";
 
   return (
-    <Card>
+    <Card className="rounded-xl">
       <CardContent className="space-y-5 p-5">
         <div className="flex items-start justify-between gap-4">
           <div className="flex flex-wrap items-center gap-2">
@@ -74,14 +75,14 @@ function PanneauDetailZone({ zone, score, conf, onFermer }) {
             <DecisionBadge valeur={score.decision} taille="sm" />
             <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-secondary/60 px-2 py-1 font-mono text-[0.62rem] tracking-[0.06em] text-muted-foreground uppercase">
               <StackSimple size={12} weight="bold" />
-              Fusion multi-source
+              {t.map.fusionBadge}
             </span>
           </div>
           <button
             type="button"
             onClick={onFermer}
             className="text-muted-foreground hover:text-foreground"
-            aria-label="Fermer le détail"
+            aria-label={t.sorties.closeDetail}
           >
             <X size={16} />
           </button>
@@ -90,60 +91,55 @@ function PanneauDetailZone({ zone, score, conf, onFermer }) {
         <div className="grid gap-6 md:grid-cols-[1fr_auto]">
           <div className="grid grid-cols-2 gap-x-6 gap-y-3 text-sm sm:grid-cols-3">
             {[
-              ["Score", `${score.score} / 100`],
-              ["Chlorophylle", mesure(score.chlorophylle_mg_m3, "mg/m³", 2)],
-              ["Température", mesure(score.sst_celsius, "°C", 1)],
-              ["Vent", mesure(score.vent_m_s, "m/s", 1)],
-              ["Front thermique", score.front_thermique || "--"],
+              [t.sorties.colScore, `${score.score} / 100`],
+              [t.scorePanel.chla, mesure(score.chlorophylle_mg_m3, "mg/m3", 2, lang)],
+              [t.scorePanel.sst, mesure(score.sst_celsius, "°C", 1, lang)],
+              [t.sorties.colWind, mesure(score.vent_m_s, "m/s", 1, lang)],
+              [t.scorePanel.front, score.front_thermique || "--"],
               [
-                "Fond (bathymétrie)",
+                t.scorePanel.depth,
                 score.profondeur_m == null
                   ? "--"
-                  : `${mesure(score.profondeur_m, "m", 0)} · ${score.sur_plateau || ""}`,
+                  : `${mesure(score.profondeur_m, "m", 0, lang)} (${score.sur_plateau || ""})`,
               ],
-              ["Depuis la côte", `${score.distance_cote_km ?? "?"} km ${score.direction_cote ?? ""}`],
-              ["SMS clair", score.sms_simple || "--"],
-              ["SMS codé", smsCode(score)],
+              [
+                t.sorties.detailFromCoast,
+                `${score.distance_cote_km ?? "?"} km ${score.direction_cote ?? ""}`,
+              ],
+              [t.sorties.detailSmsClear, score.sms_simple || "--"],
+              [t.sorties.detailSmsCode, smsCode(score)],
             ].map(([k, v]) => (
               <div key={k}>
                 <p className="font-mono text-[0.6rem] tracking-[0.1em] text-muted-foreground uppercase">
                   {k}
                 </p>
-                <p className="mt-1 font-mono text-[0.86rem] tabular-nums">{v}</p>
+                <p className="mt-1 font-mono text-[0.84rem] tabular-nums">{v}</p>
               </div>
             ))}
           </div>
 
-          <div className="flex flex-col items-center justify-center gap-2 rounded-lg border border-border p-4">
+          <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-border p-4">
             <p className="font-mono text-[0.58rem] tracking-[0.1em] text-muted-foreground uppercase">
-              Indice de confiance terrain
+              {t.sorties.detailConfidenceTitle}
             </p>
             <div
               className="text-[2.4rem] leading-none font-semibold tabular-nums"
               style={{ color: retours ? jeton : "var(--muted-foreground)" }}
             >
-              {retours ? indice : "--"}
-            </div>
-            <div className="h-1.5 w-28 overflow-hidden rounded-full bg-secondary">
-              <div
-                className="h-full rounded-full"
-                style={{ width: `${retours ? indice : 0}%`, background: jeton }}
-              />
+              {retours ? `${indice}%` : "--"}
             </div>
             <p className="text-center text-[0.68rem] text-muted-foreground">
               {retours
-                ? `${retours} retour${retours > 1 ? "s" : ""} pêcheur pondéré${
-                    retours > 1 ? "s" : ""
-                  } par la récence`
-                : "aucun retour pêcheur sur cette zone"}
+                ? t.sorties.detailFeedbackCount.replace("{n}", retours)
+                : t.sorties.detailNoFeedback}
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 border-t border-border pt-4">
-          <BoutonEcoute texte={enPhraseVocale(score.sms_simple || score.message)} size="sm" />
-          <span className="font-mono text-[0.7rem] text-muted-foreground">
-            reçu par le pêcheur : « {score.sms_simple || score.message} »
+        <div className="flex flex-wrap items-center gap-3 border-t border-border pt-4">
+          <BoutonEcoute texte={enPhraseVocale(score.sms_simple || score.message, t)} size="sm" />
+          <span className="font-mono text-[0.72rem] text-muted-foreground">
+            {t.sorties.detailReceived} "{score.sms_simple || score.message}"
           </span>
         </div>
       </CardContent>
@@ -152,23 +148,43 @@ function PanneauDetailZone({ zone, score, conf, onFermer }) {
 }
 
 export default function SortiesReco() {
+  const { lang, t } = useApp();
   const [zones, setZones] = useState(null);
+  const [regionFilter, setRegionFilter] = useState("all");
   const [erreurZones, setErreurZones] = useState(null);
-  const [resultats, setResultats] = useState({}); // cle -> {chargement, score, erreur}
-  const [confiance, setConfiance] = useState({}); // cle -> {indice_confiance, retours}
+  const [resultats, setResultats] = useState({});
+  const [confiance, setConfiance] = useState({});
   const [detailCle, setDetailCle] = useState(null);
   const [toutEnCours, setToutEnCours] = useState(false);
 
   useEffect(() => {
     listerZones()
-      .then(setZones)
-      .catch(() => setErreurZones("Impossible de charger la liste des zones."));
+      .then((list) => {
+        setZones(list);
+        const preloaded = {};
+        for (const z of list) {
+          if (z.decision) preloaded[z.cle] = { score: z };
+        }
+        if (Object.keys(preloaded).length) setResultats(preloaded);
+      })
+      .catch(() => setErreurZones(t.sorties.loadError));
     obtenirConfianceZones()
       .then((liste) =>
-        setConfiance(Object.fromEntries(liste.map((z) => [z.cle, z]))),
+        setConfiance(Object.fromEntries(liste.map((z) => [z.cle, z])))
       )
       .catch(() => {});
-  }, []);
+  }, [t.sorties.loadError]);
+
+  const regions = useMemo(() => {
+    if (!zones) return [];
+    return [...new Set(zones.map((z) => z.region).filter(Boolean))];
+  }, [zones]);
+
+  const visibleZones = useMemo(() => {
+    if (!zones) return [];
+    if (regionFilter === "all") return zones;
+    return zones.filter((z) => z.region === regionFilter);
+  }, [zones, regionFilter]);
 
   async function sonder(zone) {
     setResultats((r) => ({ ...r, [zone.cle]: { chargement: true } }));
@@ -181,7 +197,7 @@ export default function SortiesReco() {
       setResultats((r) => ({
         ...r,
         [zone.cle]: {
-          erreur: err.response?.data?.detail || "Lecture satellite indisponible.",
+          erreur: err.response?.data?.detail || t.sorties.probeError,
         },
       }));
       return null;
@@ -191,25 +207,20 @@ export default function SortiesReco() {
   async function sonderTout() {
     if (!zones) return;
     setToutEnCours(true);
-    // Séquentiel : l'appel Google Earth Engine est lent et sous quota, on ne
-    // lance pas huit lectures d'un coup.
-    for (const zone of zones) {
+    for (const zone of visibleZones) {
       await sonder(zone);
     }
     setToutEnCours(false);
   }
 
   return (
-    <div className="space-y-7">
+    <div className="space-y-6">
       <Reveal>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-[clamp(1.6rem,3vw,2.2rem)]">
-              La mer, zone par zone, ce matin.
-            </h1>
-            <p className="mt-3 max-w-[58ch] text-sm text-muted-foreground">
-              Une lecture par site de débarquement. C'est la même lecture que reçoit
-              chaque pêcheur de la zone dans son SMS du matin.
+            <h1 className="text-[clamp(1.6rem,3vw,2.2rem)]">{t.sorties.title}</h1>
+            <p className="mt-2 max-w-[58ch] text-sm text-muted-foreground">
+              {t.sorties.subtitle}
             </p>
           </div>
           <Button onClick={sonderTout} disabled={toutEnCours || !zones}>
@@ -218,10 +229,40 @@ export default function SortiesReco() {
             ) : (
               <Waves weight="regular" />
             )}
-            Sonder toutes les zones
+            {toutEnCours ? t.sorties.probingAll : t.sorties.probeAll}
           </Button>
         </div>
       </Reveal>
+
+      {regions.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setRegionFilter("all")}
+            className={`rounded-full px-3.5 py-1.5 font-mono text-xs font-medium transition-colors ${
+              regionFilter === "all"
+                ? "bg-primary text-primary-foreground"
+                : "border border-border bg-card text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            {t.sorties.allRegions}
+          </button>
+          {regions.map((reg) => (
+            <button
+              key={reg}
+              type="button"
+              onClick={() => setRegionFilter(reg)}
+              className={`rounded-full px-3.5 py-1.5 font-mono text-xs font-medium transition-colors ${
+                regionFilter === reg
+                  ? "bg-primary text-primary-foreground"
+                  : "border border-border bg-card text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              {reg}
+            </button>
+          ))}
+        </div>
+      )}
 
       <Reveal delay={0.05}>
         {erreurZones && <p className="alerte alerte-erreur">{erreurZones}</p>}
@@ -235,22 +276,23 @@ export default function SortiesReco() {
         )}
 
         {zones && (
-          <div className="overflow-hidden rounded-lg border border-border bg-card">
+          <div className="overflow-hidden rounded-xl border border-border bg-card">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Zone</TableHead>
-                  <TableHead>Décision</TableHead>
-                  <TableHead className="text-right">Score</TableHead>
-                  <TableHead className="text-right">Chl-a</TableHead>
-                  <TableHead className="text-right">SST</TableHead>
-                  <TableHead className="text-right">Vent</TableHead>
-                  <TableHead className="text-right">Confiance terrain</TableHead>
-                  <TableHead className="text-right">Action</TableHead>
+                  <TableHead>{t.sorties.colZone}</TableHead>
+                  <TableHead className="hidden sm:table-cell">{t.sorties.colRegion}</TableHead>
+                  <TableHead>{t.sorties.colDecision}</TableHead>
+                  <TableHead className="text-right">{t.sorties.colScore}</TableHead>
+                  <TableHead className="text-right">{t.sorties.colChla}</TableHead>
+                  <TableHead className="text-right">{t.sorties.colSst}</TableHead>
+                  <TableHead className="text-right">{t.sorties.colWind}</TableHead>
+                  <TableHead className="text-right">{t.sorties.colConfidence}</TableHead>
+                  <TableHead className="text-right">{t.sorties.colAction}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {zones.map((zone) => {
+                {visibleZones.map((zone) => {
                   const etat = resultats[zone.cle] || {};
                   const s = etat.score;
                   return (
@@ -262,6 +304,9 @@ export default function SortiesReco() {
                     >
                       <TableCell className="font-medium text-foreground">
                         {zone.libelle}
+                      </TableCell>
+                      <TableCell className="hidden text-xs text-muted-foreground sm:table-cell">
+                        {zone.region}
                       </TableCell>
                       <TableCell>
                         {s ? (
@@ -275,34 +320,38 @@ export default function SortiesReco() {
                       <TableCell className="text-right font-mono tabular-nums">
                         {s ? s.score : "--"}
                       </TableCell>
-                      <TableCell className="text-right font-mono text-[0.8rem] tabular-nums text-muted-foreground">
-                        {s ? mesure(s.chlorophylle_mg_m3, "", 2) : "--"}
+                      <TableCell className="text-right font-mono text-[0.8rem] text-muted-foreground tabular-nums">
+                        {s ? mesure(s.chlorophylle_mg_m3, "", 2, lang) : "--"}
                       </TableCell>
-                      <TableCell className="text-right font-mono text-[0.8rem] tabular-nums text-muted-foreground">
-                        {s ? mesure(s.sst_celsius, "", 1) : "--"}
+                      <TableCell className="text-right font-mono text-[0.8rem] text-muted-foreground tabular-nums">
+                        {s ? mesure(s.sst_celsius, "", 1, lang) : "--"}
                       </TableCell>
-                      <TableCell className="text-right font-mono text-[0.8rem] tabular-nums text-muted-foreground">
-                        {s ? mesure(s.vent_m_s, "", 1) : "--"}
+                      <TableCell className="text-right font-mono text-[0.8rem] text-muted-foreground tabular-nums">
+                        {s ? mesure(s.vent_m_s, "", 1, lang) : "--"}
                       </TableCell>
                       <TableCell className="text-right">
                         <JaugeConfiance
                           indice={confiance[zone.cle]?.indice_confiance ?? 0}
                           retours={confiance[zone.cle]?.retours ?? 0}
+                          t={t}
                         />
                       </TableCell>
                       <TableCell className="text-right">
                         <Button
                           variant="outline"
                           size="sm"
-                          onClick={() => sonder(zone)}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            sonder(zone);
+                          }}
                           disabled={etat.chargement || toutEnCours}
                         >
                           {etat.chargement ? (
                             <CircleNotch className="animate-spin" />
                           ) : s ? (
-                            "Re-sonder"
+                            t.sorties.reprobe
                           ) : (
-                            "Sonder"
+                            t.sorties.probe
                           )}
                         </Button>
                       </TableCell>
@@ -322,17 +371,15 @@ export default function SortiesReco() {
             score={resultats[detailCle].score}
             conf={confiance[detailCle]}
             onFermer={() => setDetailCle(null)}
+            lang={lang}
+            t={t}
           />
         </Reveal>
       )}
 
       <Reveal delay={0.1}>
-        <p className="font-mono text-[0.7rem] leading-relaxed text-muted-foreground">
-          Chl-a en mg/m³, SST en °C, vent en m/s. « Confiance terrain » : part
-          pondérée de bons retours pêcheurs sur la zone (entre parenthèses, le
-          nombre de retours reçus) — pas un modèle, l'agrégation des réponses SMS.
-          L'envoi groupé par zone est le rôle de l'envoi matinal automatique ; ici
-          la lecture est à la demande.
+        <p className="font-mono text-[0.72rem] leading-relaxed text-muted-foreground">
+          {t.sorties.footnote}
         </p>
       </Reveal>
     </div>

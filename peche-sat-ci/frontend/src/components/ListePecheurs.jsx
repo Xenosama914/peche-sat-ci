@@ -1,8 +1,15 @@
-import { useEffect, useState } from "react";
-import { ArrowsClockwise, CheckCircle, Circle, CircleNotch } from "@phosphor-icons/react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  ArrowsClockwise,
+  CheckCircle,
+  Circle,
+  MagnifyingGlass,
+} from "@phosphor-icons/react";
 
 import { listerPecheurs } from "@/api/client";
+import { useApp } from "@/context/AppContext";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { dateCourte } from "@/lib/format";
 import {
   Table,
@@ -13,8 +20,14 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-export default function ListePecheurs({ onSelectionner, pecheurSelectionneId, rafraichir }) {
+export default function ListePecheurs({
+  onSelectionner,
+  pecheurSelectionneId,
+  rafraichir,
+}) {
+  const { lang, t } = useApp();
   const [pecheurs, setPecheurs] = useState([]);
+  const [query, setQuery] = useState("");
   const [chargement, setChargement] = useState(true);
   const [erreur, setErreur] = useState(null);
 
@@ -24,7 +37,7 @@ export default function ListePecheurs({ onSelectionner, pecheurSelectionneId, ra
     try {
       setPecheurs(await listerPecheurs());
     } catch {
-      setErreur("Impossible de charger la liste des pêcheurs.");
+      setErreur(t.flotte.loadError);
     } finally {
       setChargement(false);
     }
@@ -35,18 +48,46 @@ export default function ListePecheurs({ onSelectionner, pecheurSelectionneId, ra
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rafraichir]);
 
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return pecheurs;
+    return pecheurs.filter(
+      (p) =>
+        p.nom?.toLowerCase().includes(q) ||
+        p.telephone?.toLowerCase().includes(q) ||
+        p.zone_rattachement?.toLowerCase().includes(q)
+    );
+  }, [pecheurs, query]);
+
   return (
-    <div className="overflow-hidden rounded-lg border border-border bg-card">
-      <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-2.5">
-        <span className="font-mono text-[0.7rem] tracking-[0.1em] text-muted-foreground uppercase">
+    <div className="overflow-hidden rounded-xl border border-border bg-card">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
+        <span className="font-mono text-[0.7rem] tracking-[0.08em] text-muted-foreground uppercase">
           {chargement
-            ? "Chargement"
-            : `${pecheurs.length} pêcheur${pecheurs.length > 1 ? "s" : ""} · cliquez une ligne pour la choisir`}
+            ? t.flotte.loading
+            : t.flotte.listCount.replace("{n}", filtered.length)}
         </span>
-        <Button variant="ghost" size="sm" onClick={charger} disabled={chargement}>
-          <ArrowsClockwise className={chargement ? "animate-spin" : ""} />
-          Rafraîchir
-        </Button>
+
+        <div className="flex items-center gap-2">
+          <div className="relative">
+            <MagnifyingGlass
+              size={14}
+              className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-muted-foreground"
+            />
+            <Input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t.flotte.listSearchPlaceholder}
+              aria-label={t.flotte.listSearchLabel}
+              className="h-8 w-44 pl-8 text-xs sm:w-56"
+            />
+          </div>
+          <Button variant="ghost" size="sm" onClick={charger} disabled={chargement}>
+            <ArrowsClockwise className={chargement ? "animate-spin" : ""} />
+            {t.flotte.refresh}
+          </Button>
+        </div>
       </div>
 
       {erreur && <p className="alerte alerte-erreur m-4">{erreur}</p>}
@@ -59,28 +100,26 @@ export default function ListePecheurs({ onSelectionner, pecheurSelectionneId, ra
         </div>
       )}
 
-      {!chargement && !erreur && pecheurs.length === 0 && (
-        <p className="p-5 text-sm text-muted-foreground">
-          Aucun pêcheur inscrit. Le formulaire ci-dessus est le point de départ.
-        </p>
+      {!chargement && !erreur && filtered.length === 0 && (
+        <p className="p-5 text-sm text-muted-foreground">{t.flotte.emptyList}</p>
       )}
 
-      {!chargement && !erreur && pecheurs.length > 0 && (
+      {!chargement && !erreur && filtered.length > 0 && (
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
                 <TableHead className="w-9" />
-                <TableHead>Nom</TableHead>
-                <TableHead>Téléphone</TableHead>
-                <TableHead>Pirogue</TableHead>
-                <TableHead>Zone</TableHead>
-                <TableHead>Statut</TableHead>
-                <TableHead className="text-right">Inscrit le</TableHead>
+                <TableHead>{t.flotte.colName}</TableHead>
+                <TableHead>{t.flotte.colPhone}</TableHead>
+                <TableHead>{t.flotte.colBoat}</TableHead>
+                <TableHead>{t.flotte.colZone}</TableHead>
+                <TableHead>{t.flotte.colStatus}</TableHead>
+                <TableHead className="text-right">{t.flotte.colDate}</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {pecheurs.map((p) => {
+              {filtered.map((p) => {
                 const selectionne = pecheurSelectionneId === p.id;
                 return (
                   <TableRow
@@ -91,7 +130,7 @@ export default function ListePecheurs({ onSelectionner, pecheurSelectionneId, ra
                     style={
                       selectionne
                         ? {
-                            background: "color-mix(in oklch, var(--primary) 10%, white)",
+                            background: "color-mix(in oklch, var(--primary) 14%, var(--card))",
                             boxShadow: "inset 3px 0 0 var(--primary)",
                           }
                         : undefined
@@ -131,7 +170,7 @@ export default function ListePecheurs({ onSelectionner, pecheurSelectionneId, ra
                       </span>
                     </TableCell>
                     <TableCell className="text-right font-mono text-[0.78rem] text-muted-foreground tabular-nums">
-                      {dateCourte(p.date_inscription)}
+                      {dateCourte(p.date_inscription, lang)}
                     </TableCell>
                   </TableRow>
                 );

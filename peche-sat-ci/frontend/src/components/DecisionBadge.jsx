@@ -1,10 +1,12 @@
-import { decision } from "@/lib/statut";
+import { useApp } from "@/context/AppContext";
+import { decision, decisionLabel } from "@/lib/statut";
 
-// La ponctuation de la marque : PARTEZ / ATTENDEZ / ÉVITEZ.
-// Le point coloré porte un sens (l'état de la sortie), il n'est pas décoratif.
 export default function DecisionBadge({ valeur, taille = "md" }) {
+  const { t } = useApp();
   const d = decision(valeur);
-  const paddings = taille === "sm" ? "px-2 py-0.5 text-[0.68rem]" : "px-2.5 py-1 text-[0.72rem]";
+  const label = decisionLabel(valeur, t);
+  const paddings =
+    taille === "sm" ? "px-2 py-0.5 text-[0.68rem]" : "px-2.5 py-1 text-[0.72rem]";
 
   return (
     <span
@@ -20,7 +22,7 @@ export default function DecisionBadge({ valeur, taille = "md" }) {
         className="size-1.5 rounded-full"
         style={{ background: "currentColor" }}
       />
-      {d.libelle}
+      {label}
     </span>
   );
 }

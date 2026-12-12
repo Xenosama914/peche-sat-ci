@@ -19,8 +19,9 @@ import {
   stockerJeton,
   supprimerJeton,
 } from "@/api/client";
+import { useApp } from "@/context/AppContext";
 import { dateHeure } from "@/lib/format";
-import { decision as infoDecision } from "@/lib/statut";
+import { decisionLabel } from "@/lib/statut";
 import Reveal from "@/components/Reveal";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -50,11 +51,11 @@ function couleurDecision(d) {
   return COULEUR_DECISION[d] || "var(--chart-5)";
 }
 
-// Compte de démonstration pré-rempli : il suffit de valider pour entrer.
 const DEMO_EMAIL = "admin@coop-abidjan.ci";
 const DEMO_MDP = "coop-abidjan";
 
 function FormulaireConnexion({ onConnecte }) {
+  const { t } = useApp();
   const [email, setEmail] = useState(DEMO_EMAIL);
   const [motDePasse, setMotDePasse] = useState(DEMO_MDP);
   const [erreur, setErreur] = useState(null);
@@ -69,26 +70,26 @@ function FormulaireConnexion({ onConnecte }) {
       stockerJeton(jeton);
       onConnecte();
     } catch (err) {
-      setErreur(err.response?.data?.detail || "Connexion impossible.");
+      setErreur(err.response?.data?.detail || t.coop.loginError);
     } finally {
       setEnvoi(false);
     }
   }
 
   return (
-    <Card className="mx-auto mt-4 max-w-md">
+    <Card className="mx-auto mt-6 max-w-md rounded-xl">
       <CardContent className="p-6">
         <div className="mb-1 flex items-center gap-2">
           <LockSimple size={15} className="text-primary" />
           <p className="font-mono text-[0.7rem] tracking-[0.14em] text-muted-foreground uppercase">
-            Espace coopérative
+            {t.coop.loginEyebrow}
           </p>
         </div>
-        <h1 className="mt-2 mb-5 text-[1.4rem]">Votre flotte, vos alertes.</h1>
+        <h1 className="mt-2 mb-5 text-[1.45rem]">{t.coop.loginTitle}</h1>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid gap-2">
-            <Label htmlFor="c-email">Email</Label>
+            <Label htmlFor="c-email">{t.coop.emailLabel}</Label>
             <Input
               id="c-email"
               required
@@ -99,7 +100,7 @@ function FormulaireConnexion({ onConnecte }) {
             />
           </div>
           <div className="grid gap-2">
-            <Label htmlFor="c-mdp">Mot de passe</Label>
+            <Label htmlFor="c-mdp">{t.coop.passwordLabel}</Label>
             <Input
               id="c-mdp"
               required
@@ -112,10 +113,10 @@ function FormulaireConnexion({ onConnecte }) {
           {erreur && <p className="alerte alerte-erreur">{erreur}</p>}
           <Button type="submit" disabled={envoi} className="w-full">
             {envoi && <CircleNotch className="animate-spin" />}
-            Se connecter
+            {t.coop.loginBtn}
           </Button>
           <p className="text-center text-[0.72rem] text-muted-foreground">
-            Compte de démonstration déjà saisi — cliquez pour entrer.
+            {t.coop.loginHint}
           </p>
         </form>
       </CardContent>
@@ -125,7 +126,7 @@ function FormulaireConnexion({ onConnecte }) {
 
 function Tuile({ label, valeur, note }) {
   return (
-    <div className="rounded-lg border border-border bg-card p-4">
+    <div className="rounded-xl border border-border bg-card p-4">
       <p className="font-mono text-[0.62rem] tracking-[0.12em] text-muted-foreground uppercase">
         {label}
       </p>
@@ -137,38 +138,36 @@ function Tuile({ label, valeur, note }) {
   );
 }
 
-// Les réponses des pêcheurs par SMS entrant (1 / 2 / 3), 30 derniers jours.
-// C'est la seule vérité terrain du service.
-function RetoursPecheurs({ retours }) {
+function RetoursPecheurs({ retours, t }) {
   const r = retours || { beaucoup: 0, moyen: 0, rien: 0, total: 0 };
   const lignes = [
-    { code: "1", libelle: "Beaucoup de poisson", valeur: r.beaucoup, jeton: "var(--statut-partez)" },
-    { code: "2", libelle: "Prise moyenne", valeur: r.moyen, jeton: "var(--statut-attendez)" },
-    { code: "3", libelle: "Rien", valeur: r.rien, jeton: "var(--statut-evitez)" },
+    { code: "1", libelle: t.coop.inbound1, valeur: r.beaucoup, jeton: "var(--statut-partez)" },
+    { code: "2", libelle: t.coop.inbound2, valeur: r.moyen, jeton: "var(--statut-attendez)" },
+    { code: "3", libelle: t.coop.inbound3, valeur: r.rien, jeton: "var(--statut-evitez)" },
   ];
   return (
-    <Card>
+    <Card className="rounded-xl">
       <CardContent className="p-5">
-        <div className="flex items-baseline justify-between">
-          <h3 className="text-[1.05rem]">Retours pêcheurs (SMS entrant)</h3>
+        <div className="flex items-baseline justify-between gap-2">
+          <h3 className="text-[1.05rem]">{t.coop.inboundTitle}</h3>
           <span className="font-mono text-[0.72rem] text-muted-foreground tabular-nums">
-            {r.total} réponse{r.total > 1 ? "s" : ""} · 30 j
+            {t.coop.inboundCount.replace("{n}", r.total)}
           </span>
         </div>
         <p className="mt-1 mb-4 text-[0.78rem] text-muted-foreground">
-          Le pêcheur répond au message du matin par 1, 2 ou 3.
+          {t.coop.inboundSub}
         </p>
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           {lignes.map((l) => (
-            <div key={l.code} className="rounded-md border border-border p-3">
+            <div key={l.code} className="rounded-lg border border-border p-3.5">
               <div className="flex items-center gap-1.5">
                 <span
                   aria-hidden="true"
                   className="size-1.5 rounded-full"
                   style={{ background: l.jeton }}
                 />
-                <span className="font-mono text-[0.62rem] tracking-[0.1em] text-muted-foreground uppercase">
-                  {l.code} · {l.libelle}
+                <span className="font-mono text-[0.62rem] tracking-[0.08em] text-muted-foreground uppercase">
+                  {l.libelle}
                 </span>
               </div>
               <p className="mt-2 text-[1.7rem] leading-none font-semibold tabular-nums">
@@ -184,21 +183,23 @@ function RetoursPecheurs({ retours }) {
 
 function CadreInfoBulle({ children }) {
   return (
-    <div className="rounded-md border border-border bg-popover px-3 py-2 text-xs shadow-lg">
+    <div className="rounded-md border border-border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-lg">
       {children}
     </div>
   );
 }
 
-function InfoBulleDecisions({ active, payload }) {
+function InfoBulleDecisions({ active, payload, t }) {
   if (!active || !payload?.length) return null;
   const { decision, total } = payload[0].payload;
   return (
     <CadreInfoBulle>
       <p className="font-mono tracking-[0.06em]" style={{ color: couleurDecision(decision) }}>
-        {infoDecision(decision).libelle}
+        {decisionLabel(decision, t)}
       </p>
-      <p className="mt-1 text-muted-foreground">{total} alerte(s)</p>
+      <p className="mt-1 text-muted-foreground">
+        {total} {t.coop.chartUnit}
+      </p>
     </CadreInfoBulle>
   );
 }
@@ -218,45 +219,50 @@ function InfoBulleJour({ active, payload, label }) {
 }
 
 function TableauBord({ donnees, onDeconnexion }) {
-  const noms = { partez: "Partez", attendez: "Attendez", evitez: "Évitez" };
+  const { lang, t } = useApp();
+  const noms = {
+    partez: t.decisions.PARTEZ,
+    attendez: t.decisions.ATTENDEZ,
+    evitez: t.decisions.EVITEZ,
+  };
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-[0.7rem] tracking-[0.14em] text-muted-foreground uppercase">
-            Espace coopérative
+            {t.coop.loginEyebrow}
           </p>
           <h1 className="mt-2 text-[clamp(1.6rem,3vw,2.2rem)]">{donnees.cooperative}</h1>
         </div>
         <Button variant="ghost" size="sm" onClick={onDeconnexion}>
-          <SignOut /> Se déconnecter
+          <SignOut /> {t.coop.logout}
         </Button>
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Tuile label="Pêcheurs actifs" valeur={donnees.pecheurs_actifs} />
-        <Tuile label="Alertes envoyées, 30 j" valeur={donnees.alertes_30j} />
+        <Tuile label={t.coop.kpiActive} valeur={donnees.pecheurs_actifs} />
+        <Tuile label={t.coop.kpiAlerts30} valeur={donnees.alertes_30j} />
         <Tuile
-          label="SMS réellement délivrés, 30 j"
+          label={t.coop.kpiSmsDelivered}
           valeur={donnees.sms_reellement_envoyes_30j}
-          note="Le reste est en simulation, mode bac à sable"
+          note={t.coop.kpiSmsNote}
         />
         <Tuile
-          label="Taux Évitez"
+          label={t.coop.kpiAvoidRate}
           valeur={`${donnees.taux_evitez_pct}%`}
-          note="Sorties dangereuses désamorcées"
+          note={t.coop.kpiAvoidNote}
         />
       </div>
 
-      <RetoursPecheurs retours={donnees.retours_inbound_30j} />
+      <RetoursPecheurs retours={donnees.retours_inbound_30j} t={t} />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <Card>
+        <Card className="rounded-xl">
           <CardContent className="p-5">
-            <h3 className="mb-4 text-[1.05rem]">Répartition des décisions, 30 derniers jours</h3>
+            <h3 className="mb-4 text-[1.05rem]">{t.coop.chartDecisionsTitle}</h3>
             {donnees.repartition_decisions.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Aucune alerte sur la période.</p>
+              <p className="text-sm text-muted-foreground">{t.coop.chartEmpty}</p>
             ) : (
               <ResponsiveContainer width="100%" height={230}>
                 <BarChart data={donnees.repartition_decisions} barCategoryGap="30%">
@@ -266,16 +272,19 @@ function TableauBord({ donnees, onDeconnexion }) {
                     tick={POLICE_AXE}
                     axisLine={{ stroke: GRILLE }}
                     tickLine={false}
-                    tickFormatter={(d) => infoDecision(d).libelle}
+                    tickFormatter={(d) => decisionLabel(d, t)}
                   />
                   <YAxis
                     allowDecimals={false}
                     tick={POLICE_AXE}
                     axisLine={false}
                     tickLine={false}
-                    width={28}
+                    width={32}
                   />
-                  <Tooltip content={<InfoBulleDecisions />} cursor={{ fill: "var(--secondary)" }} />
+                  <Tooltip
+                    content={<InfoBulleDecisions t={t} />}
+                    cursor={{ fill: "var(--secondary)" }}
+                  />
                   <Bar dataKey="total" radius={[4, 4, 0, 0]} maxBarSize={48}>
                     {donnees.repartition_decisions.map((entree) => (
                       <Cell key={entree.decision} fill={couleurDecision(entree.decision)} />
@@ -287,11 +296,11 @@ function TableauBord({ donnees, onDeconnexion }) {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="rounded-xl">
           <CardContent className="p-5">
-            <h3 className="mb-4 text-[1.05rem]">Alertes par jour, 14 derniers jours</h3>
+            <h3 className="mb-4 text-[1.05rem]">{t.coop.chartDailyTitle}</h3>
             {donnees.alertes_par_jour_14j.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Aucune alerte sur la période.</p>
+              <p className="text-sm text-muted-foreground">{t.coop.chartEmpty}</p>
             ) : (
               <ResponsiveContainer width="100%" height={230}>
                 <BarChart data={donnees.alertes_par_jour_14j} barCategoryGap="20%">
@@ -308,21 +317,27 @@ function TableauBord({ donnees, onDeconnexion }) {
                     tick={POLICE_AXE}
                     axisLine={false}
                     tickLine={false}
-                    width={28}
+                    width={32}
                   />
                   <Tooltip content={<InfoBulleJour />} cursor={{ fill: "var(--secondary)" }} />
                   <Legend
                     formatter={(valeur) => (
-                      <span style={{ color: AXE, fontSize: 11, fontFamily: "Geist Mono, monospace" }}>
+                      <span
+                        style={{
+                          color: AXE,
+                          fontSize: 11,
+                          fontFamily: "Geist Mono, monospace",
+                        }}
+                      >
                         {noms[String(valeur).toLowerCase()] || valeur}
                       </span>
                     )}
                   />
-                  <Bar dataKey="partez" name="Partez" stackId="j" fill="var(--chart-1)" />
-                  <Bar dataKey="attendez" name="Attendez" stackId="j" fill="var(--chart-2)" />
+                  <Bar dataKey="partez" name={t.decisions.PARTEZ} stackId="j" fill="var(--chart-1)" />
+                  <Bar dataKey="attendez" name={t.decisions.ATTENDEZ} stackId="j" fill="var(--chart-2)" />
                   <Bar
                     dataKey="evitez"
-                    name="Évitez"
+                    name={t.decisions.EVITEZ}
                     stackId="j"
                     fill="var(--chart-3)"
                     radius={[4, 4, 0, 0]}
@@ -334,24 +349,22 @@ function TableauBord({ donnees, onDeconnexion }) {
         </Card>
       </div>
 
-      <div className="overflow-hidden rounded-lg border border-border bg-card">
-        <div className="border-b border-border px-4 py-2.5 font-mono text-[0.7rem] tracking-[0.1em] text-muted-foreground uppercase">
-          Dernières alertes
+      <div className="overflow-hidden rounded-xl border border-border bg-card">
+        <div className="border-b border-border px-4 py-3 font-mono text-[0.7rem] tracking-[0.1em] text-muted-foreground uppercase">
+          {t.coop.recentTitle}
         </div>
         {donnees.dernieres_alertes.length === 0 ? (
-          <p className="p-5 text-sm text-muted-foreground">
-            Aucune alerte envoyée pour le moment.
-          </p>
+          <p className="p-5 text-sm text-muted-foreground">{t.coop.recentEmpty}</p>
         ) : (
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Pêcheur</TableHead>
-                  <TableHead>Décision</TableHead>
-                  <TableHead className="text-right">Score</TableHead>
-                  <TableHead>SMS</TableHead>
-                  <TableHead className="text-right">Date</TableHead>
+                  <TableHead>{t.coop.colFisherman}</TableHead>
+                  <TableHead>{t.coop.colDecision}</TableHead>
+                  <TableHead className="text-right">{t.coop.colScore}</TableHead>
+                  <TableHead>{t.coop.colSms}</TableHead>
+                  <TableHead className="text-right">{t.coop.colSentAt}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -366,7 +379,7 @@ function TableauBord({ donnees, onDeconnexion }) {
                       {a.statut_sms}
                     </TableCell>
                     <TableCell className="text-right font-mono text-[0.78rem] text-muted-foreground tabular-nums">
-                      {dateHeure(a.date_envoi)}
+                      {dateHeure(a.date_envoi, lang)}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -380,6 +393,7 @@ function TableauBord({ donnees, onDeconnexion }) {
 }
 
 export default function EspaceCooperative() {
+  const { t } = useApp();
   const [connecte, setConnecte] = useState(Boolean(obtenirJeton()));
   const [donnees, setDonnees] = useState(null);
   const [chargement, setChargement] = useState(false);
@@ -395,7 +409,7 @@ export default function EspaceCooperative() {
         supprimerJeton();
         setConnecte(false);
       } else {
-        setErreur("Impossible de charger le tableau de bord.");
+        setErreur(t.coop.loadError);
       }
     } finally {
       setChargement(false);
@@ -419,10 +433,10 @@ export default function EspaceCooperative() {
 
   if (chargement && !donnees) {
     return (
-      <div className="flex items-center gap-2 rounded-lg border border-border bg-card p-5">
+      <div className="flex items-center gap-2 rounded-xl border border-border bg-card p-5">
         <CircleNotch className="animate-spin text-primary" />
         <span className="font-mono text-[0.76rem] tracking-[0.06em] text-muted-foreground uppercase">
-          Chargement du tableau de bord
+          {t.coop.loadingDashboard}
         </span>
       </div>
     );

@@ -1,28 +1,24 @@
-// Source unique pour la façon dont une décision se montre partout dans l'app :
-// libellé, couleur de jeton, classe de puce héritée, variante de badge shadcn.
-// Le moteur renvoie PARTEZ / ATTENDEZ / EVITEZ / DONNEES INDISPONIBLES.
-
 export const DECISIONS = {
   PARTEZ: {
-    libelle: "Partez",
+    key: "PARTEZ",
     jeton: "var(--statut-partez)",
     puce: "puce puce-go",
     ton: "partez",
   },
   ATTENDEZ: {
-    libelle: "Attendez",
+    key: "ATTENDEZ",
     jeton: "var(--statut-attendez)",
     puce: "puce puce-attente",
     ton: "attendez",
   },
   EVITEZ: {
-    libelle: "Évitez",
+    key: "EVITEZ",
     jeton: "var(--statut-evitez)",
     puce: "puce puce-stop",
     ton: "evitez",
   },
   "DONNEES INDISPONIBLES": {
-    libelle: "Données indisponibles",
+    key: "DONNEES INDISPONIBLES",
     jeton: "var(--statut-neutre)",
     puce: "puce puce-neutre",
     ton: "neutre",
@@ -30,7 +26,7 @@ export const DECISIONS = {
 };
 
 export const DECISION_INCONNUE = {
-  libelle: "Inconnu",
+  key: "INCONNU",
   jeton: "var(--statut-neutre)",
   puce: "puce puce-neutre",
   ton: "neutre",
@@ -40,7 +36,11 @@ export function decision(nom) {
   return DECISIONS[nom] || DECISION_INCONNUE;
 }
 
-// Couleur d'un point de carte à partir du champ `couleur` du moteur.
+export function decisionLabel(nom, t) {
+  const key = (DECISIONS[nom] || DECISION_INCONNUE).key;
+  return t?.decisions?.[key] || nom || "--";
+}
+
 export const COULEUR_CARTE = {
   vert: "var(--statut-partez)",
   orange: "var(--statut-attendez)",
