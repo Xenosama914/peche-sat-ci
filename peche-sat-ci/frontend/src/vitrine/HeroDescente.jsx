@@ -183,7 +183,7 @@ export default function HeroDescente({ v }) {
           className="absolute inset-0"
           style={{
             background:
-              "radial-gradient(ellipse 90% 70% at 50% 45%, transparent 40%, oklch(0.1 0.02 250 / 0.55)), linear-gradient(to bottom, oklch(0.1 0.02 250 / 0.35), transparent 30%, transparent 60%, oklch(0.1 0.02 250 / 0.6))",
+              "linear-gradient(to right, oklch(0.1 0.02 250 / 0.5), oklch(0.1 0.02 250 / 0.18) 45%, transparent 65%), radial-gradient(ellipse 90% 70% at 50% 45%, transparent 40%, oklch(0.1 0.02 250 / 0.55)), linear-gradient(to bottom, oklch(0.1 0.02 250 / 0.35), transparent 30%, transparent 60%, oklch(0.1 0.02 250 / 0.6))",
           }}
         />
 
@@ -210,7 +210,7 @@ export default function HeroDescente({ v }) {
             {(() => {
               const Balise = i === 0 ? "h1" : "h2";
               return (
-                <Balise className="max-w-[18ch] text-[clamp(2.6rem,5.6vw,5rem)] leading-[1] font-semibold tracking-[-0.04em] text-white [text-shadow:0_2px_30px_oklch(0.1_0.02_250/0.5)]">
+                <Balise className="max-w-[18ch] text-[clamp(2.6rem,5.6vw,5rem)] leading-[1] font-semibold tracking-[-0.04em] text-white [text-shadow:0_1px_2px_oklch(0.1_0.02_250/0.35),0_2px_36px_oklch(0.1_0.02_250/0.55)]">
                   {titre.split(" ").map((mot, j) => (
                     <span key={j}>
                       <span data-mot className="inline-block will-change-transform">
@@ -221,7 +221,7 @@ export default function HeroDescente({ v }) {
                 </Balise>
               );
             })()}
-            <p data-sous className="mt-5 max-w-[44ch] text-[1.15rem] leading-relaxed text-white/85">
+            <p data-sous className="mt-5 max-w-[44ch] text-[1.15rem] leading-relaxed text-white/90 [text-shadow:0_1px_12px_oklch(0.1_0.02_250/0.6)]">
               {i === 3 ? (
                 <>
                   <DecisionPuce d="PARTEZ" />, <DecisionPuce d="ATTENDEZ" /> {v.hero.ou}{" "}

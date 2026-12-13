@@ -43,6 +43,14 @@ export const VITRINE = {
     marche: {
       titre: "Trois étapes, et personne n'installe rien.",
       etape: "Étape",
+      tel: {
+        expediteur: "PECHE-SAT",
+        hier: "Hier, 03:30",
+        aujourdhui: "Aujourd'hui, 03:30",
+        veille: "PECHE-SAT ORANGE. Grand-Lahou. Attendez. Le vent forcit cet apres-midi.",
+        saisie: "Message en cours",
+        pied: "SMS · téléphone simple",
+      },
       etapes: [
         { titre: "Le satellite mesure", texte: "Chlorophylle, température de surface, vent. Trois mesures publiques, prises au-dessus de votre zone de sortie." },
         { titre: "Le score tranche", texte: "Un indice de 0 à 100 croise la richesse de l'eau et le danger du vent. Le vent fort l'emporte toujours sur le poisson." },
@@ -64,6 +72,8 @@ export const VITRINE = {
     nuage: {
       titre: "Le jour où le nuage cache la mer, le service le dit.",
       p1: "Sous une couverture nuageuse, il n'y a pas de mesure exploitable. Le service affiche DONNÉES INDISPONIBLES et demande de réessayer le lendemain. Il n'invente pas un chiffre.",
+      lecture: ["Chlorophylle", "Température", "Vent"],
+      tuile: "Tuile satellite, 03:12",
       p2: "Un pêcheur qui découvre une fois qu'on lui a menti n'ouvrira plus jamais le message. C'est pour cela que le silence fait partie du service.",
     },
     coop: {
@@ -166,6 +176,14 @@ export const VITRINE = {
     marche: {
       titre: "Three steps, and nobody installs anything.",
       etape: "Step",
+      tel: {
+        expediteur: "PECHE-SAT",
+        hier: "Yesterday, 03:30",
+        aujourdhui: "Today, 03:30",
+        veille: "PECHE-SAT ORANGE. Grand-Lahou. Wait. Wind picks up this afternoon.",
+        saisie: "Message incoming",
+        pied: "SMS · basic phone",
+      },
       etapes: [
         { titre: "The satellite measures", texte: "Chlorophyll, sea surface temperature, wind. Three public measurements, taken above your fishing zone." },
         { titre: "The score decides", texte: "A 0 to 100 index weighs the richness of the water against the danger of the wind. Strong wind always beats fish." },
@@ -187,6 +205,8 @@ export const VITRINE = {
     nuage: {
       titre: "The day clouds hide the sea, the service says so.",
       p1: "Under cloud cover there is no usable measurement. The service shows DATA UNAVAILABLE and asks to try again the next day. It does not make up a number.",
+      lecture: ["Chlorophyll", "Temperature", "Wind"],
+      tuile: "Satellite tile, 03:12",
       p2: "A fisher who finds out once that he was lied to will never open the message again. That is why silence is part of the service.",
     },
     coop: {

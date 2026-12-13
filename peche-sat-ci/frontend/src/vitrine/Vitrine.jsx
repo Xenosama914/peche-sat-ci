@@ -21,7 +21,7 @@ import { mouvementReduit } from "@/lib/motion";
 import Marque from "@/components/Marque";
 import HeroDescente from "@/vitrine/HeroDescente";
 import Sonde from "@/vitrine/Sonde";
-import { DecisionPuceClaire, Lede, Section, Titre } from "@/vitrine/elements";
+import { DecisionPuce, DecisionPuceClaire, Lede, Section, Titre } from "@/vitrine/elements";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -188,6 +188,77 @@ function Prix({ v }) {
 
 const ICONES_ETAPES = [Broadcast, Gauge, ChatText];
 
+function Telephone({ v }) {
+  const tel = v.marche.tel;
+  const racine = useRef(null);
+  const [etat, setEtat] = useState(mouvementReduit() ? "recu" : "attente");
+
+  useEffect(() => {
+    if (etat !== "attente" || !racine.current) return;
+    const obs = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        obs.disconnect();
+        setEtat("saisie");
+      },
+      { threshold: 0.55 },
+    );
+    obs.observe(racine.current);
+    return () => obs.disconnect();
+  }, [etat]);
+
+  useEffect(() => {
+    if (etat !== "saisie") return;
+    const minuterie = setTimeout(() => setEtat("recu"), 1400);
+    return () => clearTimeout(minuterie);
+  }, [etat]);
+
+  return (
+    <div ref={racine} className="relative mx-auto w-[18.5rem] select-none" aria-label={`${tel.expediteur} : ${v.sonde.sms}`}>
+      <div
+        aria-hidden="true"
+        className="absolute -inset-10 -z-10 rounded-full opacity-70 blur-3xl"
+        style={{ background: "radial-gradient(closest-side, color-mix(in oklab, var(--primary) 28%, transparent), transparent)" }}
+      />
+      <div className="rounded-[2.6rem] bg-[oklch(0.2_0.02_240)] p-2.5 shadow-[0_40px_80px_-30px_oklch(0.2_0.05_240/0.55),inset_0_0_0_1px_oklch(1_0_0/0.08)]">
+        <div className="relative overflow-hidden rounded-[2.1rem] bg-[oklch(0.985_0.004_210)] text-[oklch(0.22_0.02_240)]">
+          <div className="flex items-center justify-between px-6 pt-3 pb-2 font-mono text-[0.68rem] text-[oklch(0.45_0.02_240)]">
+            <span>03:30</span>
+            <span className="h-5 w-20 rounded-full bg-[oklch(0.2_0.02_240)]" />
+            <span>4G ▮▮▮</span>
+          </div>
+          <div className="flex flex-col items-center border-b border-[oklch(0.9_0.01_220)] pb-3">
+            <Marque taille={40} />
+            <span className="mt-1.5 text-[0.8rem] font-semibold">{tel.expediteur}</span>
+          </div>
+          <div className="flex h-[19rem] flex-col justify-end gap-2 px-3.5 pb-5">
+            <p className="text-center font-mono text-[0.62rem] text-[oklch(0.55_0.02_240)]">{tel.hier}</p>
+            <p className="bulle-sms max-w-[85%] rounded-[1.1rem] rounded-bl-md bg-[oklch(0.93_0.008_220)] px-3.5 py-2.5 text-[0.84rem] leading-snug">
+              {tel.veille}
+            </p>
+            <p className="mt-3 text-center font-mono text-[0.62rem] text-[oklch(0.55_0.02_240)]">{tel.aujourdhui}</p>
+            {etat === "saisie" && (
+              <p className="bulle-saisie flex w-fit items-center gap-1 rounded-[1.1rem] rounded-bl-md bg-[oklch(0.93_0.008_220)] px-4 py-3" aria-label={tel.saisie}>
+                <span /> <span /> <span />
+              </p>
+            )}
+            {etat === "recu" && (
+              <p className="bulle-sms bulle-arrivee max-w-[85%] rounded-[1.1rem] rounded-bl-md bg-[oklch(0.93_0.008_220)] px-3.5 py-2.5 text-[0.84rem] leading-snug">
+                <span className="mb-1.5 block">
+                  <DecisionPuceClaire d="PARTEZ" />
+                </span>
+                {v.sonde.sms}
+              </p>
+            )}
+            {etat === "attente" && <p className="h-[4.6rem]" aria-hidden="true" />}
+          </div>
+        </div>
+      </div>
+      <p className="mt-4 text-center font-mono text-[0.72rem] text-muted-foreground">{tel.pied}</p>
+    </div>
+  );
+}
+
 function Marche({ v }) {
   const ligne = useRef(null);
   const zone = useRef(null);
@@ -197,11 +268,11 @@ function Marche({ v }) {
     const ctx = gsap.context(() => {
       gsap.fromTo(
         ligne.current,
-        { scaleX: 0 },
+        { scaleY: 0 },
         {
-          scaleX: 1,
+          scaleY: 1,
           ease: "none",
-          scrollTrigger: { trigger: zone.current, start: "top 75%", end: "bottom 60%", scrub: 0.5 },
+          scrollTrigger: { trigger: zone.current, start: "top 70%", end: "bottom 55%", scrub: 0.5 },
         },
       );
     }, zone);
@@ -210,28 +281,37 @@ function Marche({ v }) {
 
   return (
     <Section id="marche" ton="teinte">
-      <Titre>{v.marche.titre}</Titre>
-      <div ref={zone} className="relative mt-16">
-        <div aria-hidden="true" className="absolute top-8 right-[16%] left-[16%] hidden h-px bg-border md:block">
-          <div ref={ligne} className="h-full origin-left bg-primary" />
+      <div className="grid items-center gap-16 lg:grid-cols-12 lg:gap-10">
+        <div className="lg:col-span-7">
+          <Titre>{v.marche.titre}</Titre>
+          <div ref={zone} className="relative mt-12">
+            <div aria-hidden="true" className="absolute top-8 bottom-8 left-8 w-px bg-border">
+              <div ref={ligne} className="h-full w-full origin-top bg-primary" />
+            </div>
+            <ol className="relative grid gap-9">
+              {v.marche.etapes.map((e, i) => {
+                const Icone = ICONES_ETAPES[i];
+                return (
+                  <li key={i} data-entre className="grid grid-cols-[4rem_1fr] items-start gap-6">
+                    <span className="flex size-16 items-center justify-center rounded-2xl bg-card text-primary shadow-[var(--ombre-panneau)] ring-1 ring-border">
+                      <Icone size={30} weight="duotone" />
+                    </span>
+                    <div className="pt-1">
+                      <p className="font-mono text-[0.78rem] text-muted-foreground">
+                        {v.marche.etape} {i + 1}
+                      </p>
+                      <h3 className="mt-1 text-[1.35rem] font-semibold tracking-[-0.02em]">{e.titre}</h3>
+                      <p className="mt-2 max-w-[46ch] text-[1rem] leading-relaxed text-muted-foreground">{e.texte}</p>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
         </div>
-        <ol className="relative grid gap-12 md:grid-cols-3 md:gap-8">
-          {v.marche.etapes.map((e, i) => {
-            const Icone = ICONES_ETAPES[i];
-            return (
-              <li key={i} data-entre className="flex flex-col md:items-center md:text-center">
-                <span className="flex size-16 items-center justify-center rounded-2xl bg-card text-primary shadow-[var(--ombre-panneau)] ring-1 ring-border">
-                  <Icone size={30} weight="duotone" />
-                </span>
-                <p className="mt-6 font-mono text-[0.8rem] text-muted-foreground">
-                  {v.marche.etape} {i + 1}
-                </p>
-                <h3 className="mt-1.5 text-[1.4rem] font-semibold tracking-[-0.02em]">{e.titre}</h3>
-                <p className="mt-3 max-w-[34ch] text-[1rem] leading-relaxed text-muted-foreground">{e.texte}</p>
-              </li>
-            );
-          })}
-        </ol>
+        <div className="lg:col-span-5">
+          <Telephone v={v} />
+        </div>
       </div>
     </Section>
   );
@@ -240,19 +320,36 @@ function Marche({ v }) {
 function Nuage({ v }) {
   return (
     <Section id="nuage" ton="blanc">
-      <div className="grid gap-10 lg:grid-cols-2 lg:gap-20">
+      <div className="grid items-center gap-14 lg:grid-cols-2 lg:gap-20">
         <div>
           <span data-entre className="inline-flex size-14 items-center justify-center rounded-2xl bg-secondary text-muted-foreground">
             <CloudSlash size={28} weight="duotone" />
           </span>
           <Titre className="mt-7">{v.nuage.titre}</Titre>
-        </div>
-        <div className="self-end">
-          <p data-entre>
-            <DecisionPuceClaire d="DONNEES INDISPONIBLES" />
-          </p>
           <Lede className="mt-6">{v.nuage.p1}</Lede>
           <Lede className="mt-4">{v.nuage.p2}</Lede>
+        </div>
+        <div data-entre className="tuile-nuage relative aspect-[4/3.4] overflow-hidden rounded-3xl bg-[oklch(0.2_0.03_240)] shadow-[0_40px_80px_-40px_oklch(0.2_0.05_240/0.5)]">
+          <img src={`${BASE}visuels/orbite.webp`} alt="" className="absolute inset-0 size-full scale-[1.6] object-cover object-[45%_88%]" />
+          <div aria-hidden="true" className="nuages absolute inset-0" />
+          <div aria-hidden="true" className="grille-pixels absolute inset-0" />
+          <div className="absolute inset-x-5 top-5 flex items-center justify-between font-mono text-[0.7rem] text-white/85">
+            <span>{v.nuage.tuile}</span>
+            <span>MODIS-Aqua</span>
+          </div>
+          <div className="absolute inset-x-5 bottom-5 rounded-2xl bg-[oklch(0.17_0.03_240/0.72)] p-4 text-white backdrop-blur-md">
+            <div className="grid grid-cols-3 gap-3 font-mono text-[0.72rem]">
+              {v.nuage.lecture.map((l) => (
+                <div key={l}>
+                  <p className="text-white/60">{l}</p>
+                  <p className="mt-1 text-[1rem] text-white">—</p>
+                </div>
+              ))}
+            </div>
+            <div className="mt-4 border-t border-white/15 pt-3">
+              <DecisionPuce d="DONNEES INDISPONIBLES" />
+            </div>
+          </div>
         </div>
       </div>
     </Section>

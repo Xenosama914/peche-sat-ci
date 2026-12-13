@@ -99,7 +99,7 @@ export default function Accueil({ score, onScore }) {
             />
           </div>
           <div className="lg:col-span-4">
-            <PanneauScore score={score} />
+            <PanneauScore score={score} zones={apercu} onPortFocus={setPortFocus} />
           </div>
         </div>
       </Reveal>

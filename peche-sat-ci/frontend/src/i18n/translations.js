@@ -78,6 +78,8 @@ export const TRANSLATIONS = {
     },
     scorePanel: {
       heading: "Résultat de la sonde",
+      rankingHeading: "Le classement de ce matin, du meilleur au moins bon",
+      rankingHint: "Choisissez une zone pour la voir sur la carte, ou cliquez en mer pour sonder un point précis.",
       empty: "Aucune zone sondée. Cliquez un point en mer sur la carte pour afficher l'analyse complète.",
       smsLabel: "SMS envoyé au pêcheur",
       cloudAlert:
@@ -368,6 +370,8 @@ export const TRANSLATIONS = {
     },
     scorePanel: {
       heading: "Probe result",
+      rankingHeading: "This morning's ranking, best first",
+      rankingHint: "Pick a zone to see it on the map, or click offshore to probe an exact point.",
       empty: "No zone probed yet. Click offshore on the map to inspect live ocean layers.",
       smsLabel: "SMS sent to fisher",
       cloudAlert:
