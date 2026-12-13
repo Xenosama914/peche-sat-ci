@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { useApp } from "@/context/AppContext";
 import Reveal from "@/components/Reveal";
+import BandeauDemo from "@/components/BandeauDemo";
 import EnTete from "@/components/EnTete";
 import EnvoiSMS from "@/components/EnvoiSMS";
 import FormulaireInscription from "@/components/FormulaireInscription";
@@ -15,6 +16,7 @@ export default function Flotte() {
   return (
     <div className="space-y-7">
       <EnTete titre={t.flotte.title} sousTitre={t.flotte.subtitle} />
+      <BandeauDemo />
 
       <Reveal delay={0.05}>
         <FormulaireInscription onInscrit={() => setRafraichir((n) => n + 1)} />

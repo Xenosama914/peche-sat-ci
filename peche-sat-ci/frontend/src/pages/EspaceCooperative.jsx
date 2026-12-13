@@ -23,6 +23,7 @@ import { useApp } from "@/context/AppContext";
 import { dateHeure } from "@/lib/format";
 import { decisionLabel } from "@/lib/statut";
 import Reveal from "@/components/Reveal";
+import BandeauDemo from "@/components/BandeauDemo";
 import EnTete from "@/components/EnTete";
 import Indicateurs, { Indicateur } from "@/components/Indicateurs";
 import { Button } from "@/components/ui/button";
@@ -255,6 +256,8 @@ function TableauBord({ donnees, onDeconnexion }) {
           </Button>
         }
       />
+
+      <BandeauDemo />
 
       <Indicateurs>
         <Indicateur label={t.coop.kpiActive} valeur={donnees.pecheurs_actifs} />
