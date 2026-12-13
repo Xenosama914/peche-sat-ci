@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { enregistrerParametres, obtenirParametres } from "@/api/client";
 import { useApp } from "@/context/AppContext";
 import Reveal from "@/components/Reveal";
+import EnTete from "@/components/EnTete";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -96,7 +97,7 @@ function CanalMessage() {
       <CardContent className="space-y-5 p-5">
         <div className="flex items-center gap-2">
           <Waveform size={16} className="text-primary" />
-          <p className="font-mono text-[0.7rem] tracking-[0.14em] text-muted-foreground uppercase">
+          <p className="text-[0.9375rem] font-semibold tracking-[-0.01em] text-foreground">
             {t.reglages.channelHeading}
           </p>
         </div>
@@ -158,7 +159,7 @@ function CanalMessage() {
           </div>
 
           <div className="rounded-lg border border-border bg-background/60 p-3.5 sm:col-span-2">
-            <p className="font-mono text-[0.62rem] tracking-[0.1em] text-muted-foreground uppercase">
+            <p className="text-muted-foreground text-[0.75rem]">
               {t.reglages.previewLabel}
             </p>
             <p className="mt-1.5 font-mono text-sm text-foreground">
@@ -181,12 +182,7 @@ export default function Reglages() {
 
   return (
     <div className="space-y-7">
-      <Reveal>
-        <h1 className="text-[clamp(1.6rem,3vw,2.2rem)]">{t.reglages.title}</h1>
-        <p className="mt-3 max-w-[62ch] text-sm text-muted-foreground">
-          {t.reglages.subtitle}
-        </p>
-      </Reveal>
+      <EnTete titre={t.reglages.title} sousTitre={t.reglages.subtitle} />
 
       <Reveal delay={0.05}>
         <CanalMessage />
@@ -197,7 +193,7 @@ export default function Reglages() {
           <CardContent className="space-y-4 p-5">
             <div className="flex items-center gap-2">
               <LockSimple size={15} className="text-muted-foreground" />
-              <p className="font-mono text-[0.7rem] tracking-[0.14em] text-muted-foreground uppercase">
+              <p className="text-[0.9375rem] font-semibold tracking-[-0.01em] text-foreground">
                 {t.reglages.thresholdsHeading}
               </p>
             </div>

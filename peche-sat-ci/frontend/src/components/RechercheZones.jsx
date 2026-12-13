@@ -45,7 +45,7 @@ export default function RechercheZones({
   const nbPropices = zones.filter((z) => z.decision === "PARTEZ").length;
 
   return (
-    <div className="rounded-xl border border-border bg-card p-4">
+    <div className="rounded-xl border border-border bg-card p-4 shadow-[var(--ombre-panneau)] sm:p-5">
       <div className="flex flex-wrap items-end gap-3">
         <div className="min-w-[220px] flex-1">
           <label className="etiquette flex items-center gap-1.5" htmlFor="recherche-port">
@@ -95,7 +95,7 @@ export default function RechercheZones({
         </Button>
       </div>
 
-      <p className="mt-2 font-mono text-[0.7rem] text-muted-foreground">
+      <p className="mt-2.5 text-[0.75rem] text-muted-foreground">
         {fraicheur(calculeLe, t)}
         {rafraichissement && ` (${t.searchZones.refreshingHint})`}
       </p>

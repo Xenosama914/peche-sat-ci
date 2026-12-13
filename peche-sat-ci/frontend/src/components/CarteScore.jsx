@@ -14,6 +14,7 @@ import { obtenirScore } from "@/api/client";
 import { useApp } from "@/context/AppContext";
 import { COULEUR_CARTE, decisionLabel } from "@/lib/statut";
 import BoutonEcoute from "@/components/BoutonEcoute";
+import FondCotier from "@/components/FondCotier";
 
 const CENTRE = [4.55, -5.1];
 
@@ -82,6 +83,7 @@ export default function CarteScore({
     <div className="overflow-hidden rounded-xl border border-border bg-card">
       <div style={{ height: hauteur }} className="w-full">
         <MapContainer center={CENTRE} zoom={7} className="h-full w-full">
+          <FondCotier />
           {theme === "dark" ? (
             <TileLayer
               attribution='&copy; <a href="https://carto.com/">CARTO</a>'
@@ -110,7 +112,7 @@ export default function CarteScore({
             const lu = Boolean(z.decision);
             return (
               <CircleMarker
-                key={z.cle}
+                key={`${z.cle}-${z.decision || "aucune"}`}
                 center={[z.latitude, z.longitude]}
                 radius={z.decision === "PARTEZ" ? 9 : 7}
                 ref={(m) => {
@@ -121,6 +123,7 @@ export default function CarteScore({
                   fillColor: c,
                   fillOpacity: lu ? 0.58 : 0.18,
                   weight: z.decision === "PARTEZ" ? 3 : 1.5,
+                  className: z.decision === "PARTEZ" ? "marqueur-partez" : "",
                 }}
               >
                 <Tooltip direction="top" offset={[0, -6]}>

@@ -9,6 +9,7 @@ peche-sat-ci/backend/ee-key.json
 review/
 *.mp4
 !site/assets/hero-scrub.mp4
+!peche-sat-ci/frontend/public/visuels/descente.mp4
 
 # --- OUTILLAGE LOCAL, PAS LE PROJET ---
 .claude/skills/

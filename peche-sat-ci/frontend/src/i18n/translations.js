@@ -3,6 +3,12 @@ export const TRANSLATIONS = {
     pageTitle: "Pêche-Sat CI - Pilotage Maritime & Alertes Pêcheurs",
     nav: {
       subtitle: "Espace de pilotage",
+      groupToday: "Aujourd'hui",
+      groupCoop: "Coopérative",
+      groupSystem: "Système",
+      nextDispatch: "Prochain envoi",
+      inHours: "dans {h} h {m}",
+      inMinutes: "dans {m} min",
       accueil: "Accueil",
       sorties: "Sorties",
       meteo: "Météo",
@@ -72,6 +78,8 @@ export const TRANSLATIONS = {
     },
     scorePanel: {
       heading: "Résultat de la sonde",
+      rankingHeading: "Le classement de ce matin, du meilleur au moins bon",
+      rankingHint: "Choisissez une zone pour la voir sur la carte, ou cliquez en mer pour sonder un point précis.",
       empty: "Aucune zone sondée. Cliquez un point en mer sur la carte pour afficher l'analyse complète.",
       smsLabel: "SMS envoyé au pêcheur",
       cloudAlert:
@@ -209,6 +217,7 @@ export const TRANSLATIONS = {
     },
     coop: {
       loginEyebrow: "Espace coopérative",
+      loginVisualCaption: "Un mot avant de sortir : PARTEZ, ATTENDEZ ou ÉVITEZ.",
       loginTitle: "Votre flotte, vos alertes.",
       emailLabel: "Email",
       passwordLabel: "Mot de passe",
@@ -286,6 +295,12 @@ export const TRANSLATIONS = {
     pageTitle: "Pêche-Sat CI - Coastal Fishing Intelligence & SMS Alerts",
     nav: {
       subtitle: "Operations Console",
+      groupToday: "Today",
+      groupCoop: "Cooperative",
+      groupSystem: "System",
+      nextDispatch: "Next dispatch",
+      inHours: "in {h} h {m}",
+      inMinutes: "in {m} min",
       accueil: "Overview",
       sorties: "Departures",
       meteo: "Weather",
@@ -355,6 +370,8 @@ export const TRANSLATIONS = {
     },
     scorePanel: {
       heading: "Probe result",
+      rankingHeading: "This morning's ranking, best first",
+      rankingHint: "Pick a zone to see it on the map, or click offshore to probe an exact point.",
       empty: "No zone probed yet. Click offshore on the map to inspect live ocean layers.",
       smsLabel: "SMS sent to fisher",
       cloudAlert:
@@ -492,6 +509,7 @@ export const TRANSLATIONS = {
     },
     coop: {
       loginEyebrow: "Cooperative Portal",
+      loginVisualCaption: "One word before heading out: GO, WAIT or AVOID.",
       loginTitle: "Your fleet, your alerts.",
       emailLabel: "Email",
       passwordLabel: "Password",

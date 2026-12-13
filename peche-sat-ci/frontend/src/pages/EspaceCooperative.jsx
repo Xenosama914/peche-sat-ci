@@ -23,6 +23,8 @@ import { useApp } from "@/context/AppContext";
 import { dateHeure } from "@/lib/format";
 import { decisionLabel } from "@/lib/statut";
 import Reveal from "@/components/Reveal";
+import EnTete from "@/components/EnTete";
+import Indicateurs, { Indicateur } from "@/components/Indicateurs";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -77,15 +79,34 @@ function FormulaireConnexion({ onConnecte }) {
   }
 
   return (
-    <Card className="mx-auto mt-6 max-w-md rounded-xl">
-      <CardContent className="p-6">
-        <div className="mb-1 flex items-center gap-2">
-          <LockSimple size={15} className="text-primary" />
-          <p className="font-mono text-[0.7rem] tracking-[0.14em] text-muted-foreground uppercase">
-            {t.coop.loginEyebrow}
-          </p>
+    <div className="mx-auto grid max-w-5xl overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--ombre-haute)] md:grid-cols-[1.1fr_1fr]">
+      <figure className="relative min-h-[13rem] md:min-h-[32rem]">
+        <img
+          src={`${import.meta.env.BASE_URL}visuels/pirogue-aube.webp`}
+          alt=""
+          className="absolute inset-0 size-full object-cover object-[60%_center]"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(to top, oklch(0.16 0.02 245 / 0.82), oklch(0.16 0.02 245 / 0.1) 55%, transparent)",
+          }}
+        />
+        <figcaption className="absolute inset-x-0 bottom-0 p-6 text-[1.05rem] leading-snug font-medium text-balance text-[oklch(0.96_0.012_85)] md:p-8 md:text-[1.25rem]">
+          {t.coop.loginVisualCaption}
+        </figcaption>
+      </figure>
+
+      <div className="flex flex-col justify-center p-6 sm:p-10">
+        <div className="mb-6 flex items-center gap-2.5">
+          <span className="flex size-9 items-center justify-center rounded-lg bg-secondary text-primary">
+            <LockSimple size={17} weight="bold" />
+          </span>
+          <p className="text-[0.8125rem] text-muted-foreground">{t.coop.loginEyebrow}</p>
         </div>
-        <h1 className="mt-2 mb-5 text-[1.45rem]">{t.coop.loginTitle}</h1>
+        <h1 className="mb-6 text-[1.6rem]">{t.coop.loginTitle}</h1>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid gap-2">
@@ -119,24 +140,11 @@ function FormulaireConnexion({ onConnecte }) {
             {t.coop.loginHint}
           </p>
         </form>
-      </CardContent>
-    </Card>
-  );
-}
-
-function Tuile({ label, valeur, note }) {
-  return (
-    <div className="rounded-xl border border-border bg-card p-4">
-      <p className="font-mono text-[0.62rem] tracking-[0.12em] text-muted-foreground uppercase">
-        {label}
-      </p>
-      <p className="mt-2 text-[1.9rem] leading-none font-semibold tabular-nums tracking-[-0.02em]">
-        {valeur}
-      </p>
-      {note && <p className="mt-2 text-[0.7rem] text-muted-foreground">{note}</p>}
+      </div>
     </div>
   );
 }
+
 
 function RetoursPecheurs({ retours, t }) {
   const r = retours || { beaucoup: 0, moyen: 0, rien: 0, total: 0 };
@@ -157,25 +165,36 @@ function RetoursPecheurs({ retours, t }) {
         <p className="mt-1 mb-4 text-[0.78rem] text-muted-foreground">
           {t.coop.inboundSub}
         </p>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="flex h-2.5 overflow-hidden rounded-full bg-secondary" aria-hidden="true">
           {lignes.map((l) => (
-            <div key={l.code} className="rounded-lg border border-border p-3.5">
-              <div className="flex items-center gap-1.5">
-                <span
-                  aria-hidden="true"
-                  className="size-1.5 rounded-full"
-                  style={{ background: l.jeton }}
-                />
-                <span className="font-mono text-[0.62rem] tracking-[0.08em] text-muted-foreground uppercase">
-                  {l.libelle}
-                </span>
-              </div>
-              <p className="mt-2 text-[1.7rem] leading-none font-semibold tabular-nums">
-                {l.valeur}
-              </p>
-            </div>
+            <div
+              key={l.code}
+              className="h-full transition-[width] duration-500"
+              style={{
+                width: r.total ? `${(l.valeur / r.total) * 100}%` : "0%",
+                background: l.jeton,
+              }}
+            />
           ))}
         </div>
+        <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-3">
+          {lignes.map((l) => (
+            <div key={l.code} className="flex items-baseline justify-between gap-3 sm:block">
+              <dt className="flex items-center gap-1.5 text-[0.8125rem] text-muted-foreground">
+                <span aria-hidden="true" className="size-2 rounded-full" style={{ background: l.jeton }} />
+                {l.libelle}
+              </dt>
+              <dd className="mt-1 text-[1.6rem] leading-none font-semibold tabular-nums">
+                {l.valeur}
+                {r.total > 0 && (
+                  <span className="ml-1.5 text-[0.8125rem] font-normal text-muted-foreground">
+                    {Math.round((l.valeur / r.total) * 100)} %
+                  </span>
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </CardContent>
     </Card>
   );
@@ -228,32 +247,29 @@ function TableauBord({ donnees, onDeconnexion }) {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="font-mono text-[0.7rem] tracking-[0.14em] text-muted-foreground uppercase">
-            {t.coop.loginEyebrow}
-          </p>
-          <h1 className="mt-2 text-[clamp(1.6rem,3vw,2.2rem)]">{donnees.cooperative}</h1>
-        </div>
-        <Button variant="ghost" size="sm" onClick={onDeconnexion}>
-          <SignOut /> {t.coop.logout}
-        </Button>
-      </div>
+      <EnTete
+        titre={donnees.cooperative}
+        actions={
+          <Button variant="outline" size="sm" onClick={onDeconnexion}>
+            <SignOut /> {t.coop.logout}
+          </Button>
+        }
+      />
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Tuile label={t.coop.kpiActive} valeur={donnees.pecheurs_actifs} />
-        <Tuile label={t.coop.kpiAlerts30} valeur={donnees.alertes_30j} />
-        <Tuile
+      <Indicateurs>
+        <Indicateur label={t.coop.kpiActive} valeur={donnees.pecheurs_actifs} />
+        <Indicateur label={t.coop.kpiAlerts30} valeur={donnees.alertes_30j} />
+        <Indicateur
           label={t.coop.kpiSmsDelivered}
           valeur={donnees.sms_reellement_envoyes_30j}
           note={t.coop.kpiSmsNote}
         />
-        <Tuile
+        <Indicateur
           label={t.coop.kpiAvoidRate}
           valeur={`${donnees.taux_evitez_pct}%`}
           note={t.coop.kpiAvoidNote}
         />
-      </div>
+      </Indicateurs>
 
       <RetoursPecheurs retours={donnees.retours_inbound_30j} t={t} />
 
@@ -350,7 +366,7 @@ function TableauBord({ donnees, onDeconnexion }) {
       </div>
 
       <div className="overflow-hidden rounded-xl border border-border bg-card">
-        <div className="border-b border-border px-4 py-3 font-mono text-[0.7rem] tracking-[0.1em] text-muted-foreground uppercase">
+        <div className="border-b border-border px-4 py-3 text-[0.9375rem] font-semibold tracking-[-0.01em] text-foreground">
           {t.coop.recentTitle}
         </div>
         {donnees.dernieres_alertes.length === 0 ? (
@@ -368,14 +384,14 @@ function TableauBord({ donnees, onDeconnexion }) {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {donnees.dernieres_alertes.map((a) => (
-                  <TableRow key={a.id}>
+                {donnees.dernieres_alertes.map((a, i) => (
+                  <TableRow key={a.id} style={{ "--i": i }}>
                     <TableCell className="font-medium text-foreground">{a.pecheur_nom}</TableCell>
                     <TableCell>
                       <DecisionBadge valeur={a.decision} taille="sm" />
                     </TableCell>
                     <TableCell className="text-right font-mono tabular-nums">{a.score}</TableCell>
-                    <TableCell className="font-mono text-[0.78rem] text-muted-foreground uppercase">
+                    <TableCell className="text-muted-foreground text-[0.75rem]">
                       {a.statut_sms}
                     </TableCell>
                     <TableCell className="text-right font-mono text-[0.78rem] text-muted-foreground tabular-nums">
@@ -435,7 +451,7 @@ export default function EspaceCooperative() {
     return (
       <div className="flex items-center gap-2 rounded-xl border border-border bg-card p-5">
         <CircleNotch className="animate-spin text-primary" />
-        <span className="font-mono text-[0.76rem] tracking-[0.06em] text-muted-foreground uppercase">
+        <span className="text-muted-foreground text-[0.75rem]">
           {t.coop.loadingDashboard}
         </span>
       </div>

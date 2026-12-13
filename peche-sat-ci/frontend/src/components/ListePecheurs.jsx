@@ -62,7 +62,7 @@ export default function ListePecheurs({
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-card">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
-        <span className="font-mono text-[0.7rem] tracking-[0.08em] text-muted-foreground uppercase">
+        <span className="text-muted-foreground text-[0.75rem]">
           {chargement
             ? t.flotte.loading
             : t.flotte.listCount.replace("{n}", filtered.length)}
@@ -119,7 +119,7 @@ export default function ListePecheurs({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filtered.map((p) => {
+              {filtered.map((p, i) => {
                 const selectionne = pecheurSelectionneId === p.id;
                 return (
                   <TableRow
@@ -127,14 +127,12 @@ export default function ListePecheurs({
                     onClick={() => onSelectionner?.(p)}
                     data-state={selectionne ? "selected" : undefined}
                     className="cursor-pointer"
-                    style={
-                      selectionne
-                        ? {
-                            background: "color-mix(in oklch, var(--primary) 14%, var(--card))",
-                            boxShadow: "inset 3px 0 0 var(--primary)",
-                          }
-                        : undefined
-                    }
+                    style={{
+                      "--i": i,
+                      ...(selectionne
+                        ? { background: "color-mix(in oklab, var(--primary) 12%, var(--card))" }
+                        : {}),
+                    }}
                   >
                     <TableCell className="pl-3">
                       {selectionne ? (
@@ -153,7 +151,7 @@ export default function ListePecheurs({
                     </TableCell>
                     <TableCell>
                       <span
-                        className="inline-flex items-center gap-1.5 font-mono text-[0.7rem] uppercase"
+                        className="inline-flex items-center gap-1.5 text-[0.75rem]"
                         style={{
                           color:
                             p.statut === "actif"

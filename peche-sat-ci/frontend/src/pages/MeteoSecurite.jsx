@@ -5,6 +5,8 @@ import { listerZones, obtenirScore } from "@/api/client";
 import { useApp } from "@/context/AppContext";
 import { mesure } from "@/lib/format";
 import Reveal from "@/components/Reveal";
+import EnTete from "@/components/EnTete";
+import EchelleVent from "@/components/EchelleVent";
 import DecisionBadge from "@/components/DecisionBadge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -70,18 +72,13 @@ export default function MeteoSecurite() {
 
   return (
     <div className="space-y-7">
-      <Reveal>
-        <h1 className="text-[clamp(1.6rem,3vw,2.2rem)]">{t.meteo.title}</h1>
-        <p className="mt-3 max-w-[62ch] text-sm text-muted-foreground">
-          {t.meteo.subtitle}
-        </p>
-      </Reveal>
+      <EnTete titre={t.meteo.title} sousTitre={t.meteo.subtitle} />
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <Reveal delay={0.05} className="lg:col-span-7">
           <Card className="h-full rounded-xl">
             <CardContent className="space-y-5 p-5">
-              <p className="font-mono text-[0.7rem] tracking-[0.14em] text-muted-foreground uppercase">
+              <p className="text-[0.9375rem] font-semibold tracking-[-0.01em] text-foreground">
                 {t.meteo.readHeading}
               </p>
               <div className="flex flex-wrap items-end gap-3">
@@ -110,10 +107,12 @@ export default function MeteoSecurite() {
 
               {etat.erreur && <p className="alerte alerte-erreur">{etat.erreur}</p>}
 
+              <EchelleVent vent={s ? s.vent_m_s : null} />
+
               {s && (
                 <div className="flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-border pt-5">
                   <div>
-                    <p className="font-mono text-[0.64rem] tracking-[0.12em] text-muted-foreground uppercase">
+                    <p className="text-muted-foreground text-[0.75rem]">
                       {t.meteo.surfaceWind}
                     </p>
                     <p className="mt-1 text-[2rem] leading-none font-semibold tabular-nums">
@@ -128,8 +127,8 @@ export default function MeteoSecurite() {
                     className="flex items-center gap-2 rounded-lg border px-3.5 py-2.5 text-sm font-medium"
                     style={{
                       color: v.jeton,
-                      borderColor: `color-mix(in oklch, ${v.jeton} 42%, transparent)`,
-                      background: `color-mix(in oklch, ${v.jeton} 12%, var(--card))`,
+                      borderColor: `color-mix(in oklab, ${v.jeton} 42%, transparent)`,
+                      background: `color-mix(in oklab, ${v.jeton} 12%, var(--card))`,
                     }}
                   >
                     {s.vent_m_s >= VIGILANCE ? (
@@ -148,7 +147,7 @@ export default function MeteoSecurite() {
         <Reveal delay={0.1} className="lg:col-span-5">
           <Card className="h-full rounded-xl">
             <CardContent className="space-y-4 p-5">
-              <p className="font-mono text-[0.7rem] tracking-[0.14em] text-muted-foreground uppercase">
+              <p className="text-[0.9375rem] font-semibold tracking-[-0.01em] text-foreground">
                 {t.meteo.thresholdsTitle}
               </p>
               <div className="space-y-3">
@@ -183,9 +182,6 @@ export default function MeteoSecurite() {
       <Reveal delay={0.15}>
         <Card className="rounded-xl">
           <CardContent className="space-y-2.5 p-5">
-            <p className="font-mono text-[0.7rem] tracking-[0.14em] text-muted-foreground uppercase">
-              {t.meteo.integrationEyebrow}
-            </p>
             <h2 className="text-[1.15rem]">{t.meteo.integrationTitle}</h2>
             <p className="max-w-[68ch] text-sm leading-relaxed text-muted-foreground">
               {t.meteo.integrationBody}

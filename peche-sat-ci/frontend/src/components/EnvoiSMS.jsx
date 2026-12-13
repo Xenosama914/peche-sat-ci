@@ -163,7 +163,7 @@ export default function EnvoiSMS({ pecheur }) {
               <ChatDots size={16} className="mt-0.5 shrink-0" weight="fill" />
             )}
             <div>
-              <p className="font-mono text-[0.7rem] tracking-[0.08em] uppercase">
+              <p className="text-[0.75rem]">
                 {resultat.statut === "envoye"
                   ? t.flotte.sentLive
                   : t.flotte.sentSandbox}
