@@ -73,7 +73,38 @@ export default function Accueil({ score, onScore }) {
     <div className="space-y-7">
       <EnTete titre={t.accueil.title} sousTitre={t.accueil.subtitle} />
 
-      <Reveal delay={0.05}>
+
+      <Reveal delay={0.1}>
+        <RechercheZones
+          zones={apercu}
+          calculeLe={calculeLe}
+          portFocus={portFocus}
+          onPortFocus={setPortFocus}
+          propices={propices}
+          onPropices={setPropices}
+          onRafraichir={rafraichir}
+          rafraichissement={rafraichissement}
+        />
+      </Reveal>
+
+      <Reveal delay={0.15}>
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <div className="lg:col-span-8">
+            <CarteScore
+              onScore={onScore}
+              zones={apercu}
+              portFocus={portFocus}
+              propicesUniquement={propices}
+              hauteur={560}
+            />
+          </div>
+          <div className="lg:col-span-4">
+            <PanneauScore score={score} />
+          </div>
+        </div>
+      </Reveal>
+
+      <Reveal delay={0.2}>
         <Indicateurs>
           <Indicateur
             label={t.accueil.kpiFishermen}
@@ -107,35 +138,6 @@ export default function Accueil({ score, onScore }) {
             note={t.accueil.kpiDispatchSub}
           />
         </Indicateurs>
-      </Reveal>
-
-      <Reveal delay={0.1}>
-        <RechercheZones
-          zones={apercu}
-          calculeLe={calculeLe}
-          portFocus={portFocus}
-          onPortFocus={setPortFocus}
-          propices={propices}
-          onPropices={setPropices}
-          onRafraichir={rafraichir}
-          rafraichissement={rafraichissement}
-        />
-      </Reveal>
-
-      <Reveal delay={0.15}>
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <div className="lg:col-span-8">
-            <CarteScore
-              onScore={onScore}
-              zones={apercu}
-              portFocus={portFocus}
-              propicesUniquement={propices}
-            />
-          </div>
-          <div className="lg:col-span-4">
-            <PanneauScore score={score} />
-          </div>
-        </div>
       </Reveal>
     </div>
   );

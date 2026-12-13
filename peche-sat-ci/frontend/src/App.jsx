@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 
 import { setApiModeListener } from "@/api/client";
 import { AppProvider, useApp } from "@/context/AppContext";
@@ -10,23 +10,32 @@ import Flotte from "@/pages/Flotte";
 import EspaceCooperative from "@/pages/EspaceCooperative";
 import Reglages from "@/pages/Reglages";
 
-const VALID_PAGES = new Set([
-  "accueil",
-  "sorties",
-  "meteo",
-  "flotte",
-  "cooperative",
-  "reglages",
-]);
+const Vitrine = lazy(() => import("@/vitrine/Vitrine"));
 
-function readInitialPage() {
+/* Un seul site, routé par le hash (les hébergeurs statiques et les aperçus
+   n'acceptent que lui) :
+     - #carte, #sorties, #meteo, #flotte, #cooperative, #reglages : l'espace
+     - tout le reste (#prix, #marche, #inscription, vide…) : le site public */
+const PAGES_ESPACE = {
+  carte: "accueil",
+  accueil: "accueil", // ancien lien, toujours accepté
+  sorties: "sorties",
+  meteo: "meteo",
+  flotte: "flotte",
+  cooperative: "cooperative",
+  reglages: "reglages",
+};
+const HASH_DE_PAGE = { accueil: "carte" };
+
+function lireRoute() {
   const hash = window.location.hash.replace(/^#/, "");
-  return VALID_PAGES.has(hash) ? hash : "accueil";
+  const page = PAGES_ESPACE[hash];
+  return page ? { mode: "espace", page } : { mode: "site", ancre: hash || null };
 }
 
 function AppShell() {
   const { setApiMode } = useApp();
-  const [page, setPage] = useState(readInitialPage);
+  const [route, setRoute] = useState(lireRoute);
   const [score, setScore] = useState(null);
 
   useEffect(() => {
@@ -35,24 +44,33 @@ function AppShell() {
   }, [setApiMode]);
 
   useEffect(() => {
-    const onHash = () => {
-      const next = readInitialPage();
-      setPage(next);
-    };
+    const onHash = () => setRoute(lireRoute());
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
-  function navigate(nextPage) {
-    setPage(nextPage);
-    if (window.location.hash !== `#${nextPage}`) {
-      window.history.replaceState(null, "", `#${nextPage}`);
-    }
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  const changeDeMode = (suivant) => suivant.mode !== route.mode;
+
+  function naviguer(page) {
+    const suivant = { mode: "espace", page };
+    const hash = `#${HASH_DE_PAGE[page] || page}`;
+    const instantane = changeDeMode(suivant);
+    setRoute(suivant);
+    if (window.location.hash !== hash) window.history.pushState(null, "", hash);
+    window.scrollTo({ top: 0, behavior: instantane ? "instant" : "smooth" });
   }
 
+  if (route.mode === "site") {
+    return (
+      <Suspense fallback={<div className="min-h-[100dvh] bg-[oklch(0.16_0.02_245)]" />}>
+        <Vitrine ancre={route.ancre} onEspace={() => naviguer("accueil")} />
+      </Suspense>
+    );
+  }
+
+  const { page } = route;
   return (
-    <Layout page={page} onNavigate={navigate}>
+    <Layout page={page} onNavigate={naviguer}>
       {page === "accueil" && <Accueil score={score} onScore={setScore} />}
       {page === "sorties" && <SortiesReco />}
       {page === "meteo" && <MeteoSecurite />}

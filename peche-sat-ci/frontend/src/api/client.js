@@ -241,4 +241,11 @@ export const obtenirTableauBordCooperative = async () => {
   }
 };
 
+// Demande d'inscription venue du site public. Le moteur peut dormir : on ne
+// fait jamais échouer le formulaire pour lui, l'email reste le filet.
+export const envoyerDemandeInscription = async (payload) => {
+  const { data } = await client.post("/api/inscription", payload, { timeout: 20000 });
+  return data;
+};
+
 export default client;

@@ -848,3 +848,167 @@
   background: var(--popover);
   color: var(--popover-foreground);
 }
+
+/* ============================================================
+   Site public : boutons, liens, photos. Mêmes jetons que l'espace.
+   ============================================================ */
+@layer components {
+.btn-site {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 3rem;
+  padding: 0 1.4rem;
+  border-radius: 999px;
+  font-size: 0.975rem;
+  font-weight: 600;
+  white-space: nowrap;
+  transition:
+    background-color 180ms var(--ease-sortie),
+    box-shadow 180ms var(--ease-sortie),
+    transform 160ms var(--ease-sortie),
+    color 180ms var(--ease-sortie);
+}
+
+.btn-site:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn-site:disabled {
+  opacity: 0.6;
+}
+
+.btn-site-plein {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: 0 1px 2px oklch(0.3 0.08 215 / 0.2), 0 8px 20px -8px oklch(0.45 0.12 215 / 0.55);
+}
+
+.btn-site-verre {
+  color: white;
+  background: oklch(1 0 0 / 0.1);
+  box-shadow: inset 0 0 0 1px oklch(1 0 0 / 0.35);
+  backdrop-filter: blur(10px);
+}
+
+.btn-site-contour {
+  color: var(--foreground);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.btn-site .fleche {
+  transition: transform 220ms var(--ease-sortie);
+}
+
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-site-plein:hover {
+    background: color-mix(in oklab, var(--primary) 88%, black);
+    transform: translateY(-1px);
+  }
+
+  .btn-site-verre:hover {
+    background: oklch(1 0 0 / 0.18);
+  }
+
+  .btn-site-contour:hover {
+    background: var(--secondary);
+  }
+
+  .btn-site:hover .fleche {
+    transform: translateX(3px);
+  }
+
+  .photo-cadre img {
+    transition: transform 700ms var(--ease-sortie);
+  }
+
+  .photo-cadre:hover img {
+    transform: scale(1.03);
+  }
+}
+
+.lien-nav,
+.lien-pied {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  transition:
+    background-size 260ms var(--ease-sortie),
+    color 180ms var(--ease-sortie);
+}
+
+.lien-nav {
+  background-position: 0.875rem calc(100% - 0.35rem);
+}
+
+.lien-nav:hover {
+  background-size: calc(100% - 1.75rem) 1px;
+}
+
+.lien-pied:hover {
+  background-size: 100% 1px;
+  color: white;
+}
+
+.faq summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq[open] p {
+  animation: faq-ouvre 280ms var(--ease-sortie) both;
+}
+
+@keyframes faq-ouvre {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+/* Onglets de l'espace, en barre segmentée dans l'en-tête. */
+.onglet-haut {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  height: 2.25rem;
+  padding: 0 0.95rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+  transition:
+    color 160ms var(--ease-sortie),
+    transform 160ms var(--ease-sortie);
+}
+
+.onglet-haut:hover {
+  color: var(--foreground);
+}
+
+.onglet-haut:active {
+  transform: scale(0.97);
+}
+
+.onglet-haut[aria-current="page"] {
+  color: var(--foreground);
+}
+
+.onglet-haut[aria-current="page"] svg {
+  color: var(--primary);
+}
