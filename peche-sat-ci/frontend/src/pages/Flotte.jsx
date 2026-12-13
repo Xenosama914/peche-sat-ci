@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { useApp } from "@/context/AppContext";
 import Reveal from "@/components/Reveal";
+import EnTete from "@/components/EnTete";
 import EnvoiSMS from "@/components/EnvoiSMS";
 import FormulaireInscription from "@/components/FormulaireInscription";
 import ListePecheurs from "@/components/ListePecheurs";
@@ -13,12 +14,7 @@ export default function Flotte() {
 
   return (
     <div className="space-y-7">
-      <Reveal>
-        <h1 className="text-[clamp(1.6rem,3vw,2.2rem)]">{t.flotte.title}</h1>
-        <p className="mt-3 max-w-[60ch] text-sm text-muted-foreground">
-          {t.flotte.subtitle}
-        </p>
-      </Reveal>
+      <EnTete titre={t.flotte.title} sousTitre={t.flotte.subtitle} />
 
       <Reveal delay={0.05}>
         <FormulaireInscription onInscrit={() => setRafraichir((n) => n + 1)} />

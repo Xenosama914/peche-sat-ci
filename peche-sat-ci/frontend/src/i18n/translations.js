@@ -3,6 +3,12 @@ export const TRANSLATIONS = {
     pageTitle: "Pêche-Sat CI - Pilotage Maritime & Alertes Pêcheurs",
     nav: {
       subtitle: "Espace de pilotage",
+      groupToday: "Aujourd'hui",
+      groupCoop: "Coopérative",
+      groupSystem: "Système",
+      nextDispatch: "Prochain envoi",
+      inHours: "dans {h} h {m}",
+      inMinutes: "dans {m} min",
       accueil: "Accueil",
       sorties: "Sorties",
       meteo: "Météo",
@@ -209,6 +215,7 @@ export const TRANSLATIONS = {
     },
     coop: {
       loginEyebrow: "Espace coopérative",
+      loginVisualCaption: "Un mot avant de sortir : PARTEZ, ATTENDEZ ou ÉVITEZ.",
       loginTitle: "Votre flotte, vos alertes.",
       emailLabel: "Email",
       passwordLabel: "Mot de passe",
@@ -286,6 +293,12 @@ export const TRANSLATIONS = {
     pageTitle: "Pêche-Sat CI - Coastal Fishing Intelligence & SMS Alerts",
     nav: {
       subtitle: "Operations Console",
+      groupToday: "Today",
+      groupCoop: "Cooperative",
+      groupSystem: "System",
+      nextDispatch: "Next dispatch",
+      inHours: "in {h} h {m}",
+      inMinutes: "in {m} min",
       accueil: "Overview",
       sorties: "Departures",
       meteo: "Weather",
@@ -492,6 +505,7 @@ export const TRANSLATIONS = {
     },
     coop: {
       loginEyebrow: "Cooperative Portal",
+      loginVisualCaption: "One word before heading out: GO, WAIT or AVOID.",
       loginTitle: "Your fleet, your alerts.",
       emailLabel: "Email",
       passwordLabel: "Password",

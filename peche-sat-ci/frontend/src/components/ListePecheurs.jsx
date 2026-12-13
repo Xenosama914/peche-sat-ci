@@ -62,7 +62,7 @@ export default function ListePecheurs({
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-card">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
-        <span className="font-mono text-[0.7rem] tracking-[0.08em] text-muted-foreground uppercase">
+        <span className="text-muted-foreground text-[0.75rem]">
           {chargement
             ? t.flotte.loading
             : t.flotte.listCount.replace("{n}", filtered.length)}
@@ -153,7 +153,7 @@ export default function ListePecheurs({
                     </TableCell>
                     <TableCell>
                       <span
-                        className="inline-flex items-center gap-1.5 font-mono text-[0.7rem] uppercase"
+                        className="inline-flex items-center gap-1.5 text-[0.75rem]"
                         style={{
                           color:
                             p.statut === "actif"

@@ -1,35 +1,45 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
+  Alarm,
   ArrowsClockwise,
   ChartLineUp,
   Compass,
   FishSimple,
   GearSix,
-  Globe,
-  List,
   Moon,
   Sun,
   UsersThree,
   Wind,
-  X,
 } from "@phosphor-icons/react";
 
 import { useApp } from "@/context/AppContext";
 import { verifierSante } from "@/api/client";
 
-function Marque() {
+/* Envoi matinal : 03:30 à Abidjan (UTC+0, sans heure d'été). */
+const ENVOI_H = 3;
+const ENVOI_M = 30;
+
+function minutesAvantEnvoi(maintenant) {
+  const cible = new Date(maintenant);
+  cible.setUTCHours(ENVOI_H, ENVOI_M, 0, 0);
+  if (cible <= maintenant) cible.setUTCDate(cible.getUTCDate() + 1);
+  return Math.round((cible - maintenant) / 60000);
+}
+
+function useMinutesAvantEnvoi() {
+  const [minutes, setMinutes] = useState(() => minutesAvantEnvoi(new Date()));
+  useEffect(() => {
+    const id = setInterval(() => setMinutes(minutesAvantEnvoi(new Date())), 30_000);
+    return () => clearInterval(id);
+  }, []);
+  return minutes;
+}
+
+function Marque({ taille = 32 }) {
   return (
-    <svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true" className="shrink-0">
-      <rect
-        x="0.5"
-        y="0.5"
-        width="35"
-        height="35"
-        rx="9"
-        fill="var(--card)"
-        stroke="var(--border)"
-      />
-      <circle cx="18" cy="14" r="4" fill="var(--soleil)" />
+    <svg viewBox="0 0 36 36" width={taille} height={taille} aria-hidden="true" className="shrink-0">
+      <rect x="0.5" y="0.5" width="35" height="35" rx="9" fill="var(--card)" stroke="var(--border)" />
+      <circle cx="18" cy="14.5" r="4" fill="var(--soleil)" />
       <path
         d="M5 25c3.2-2.6 5.8-2.6 9 0s5.8 2.6 9 0 5.8-2.6 8-.4"
         fill="none"
@@ -41,19 +51,36 @@ function Marque() {
   );
 }
 
-export default function Layout({ page, onNavigate, children }) {
-  const { lang, toggleLang, theme, toggleTheme, apiMode, t } = useApp();
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const [checking, setChecking] = useState(false);
-
-  const onglets = [
-    { id: "accueil", label: t.nav.accueil, icon: Compass },
-    { id: "sorties", label: t.nav.sorties, icon: FishSimple },
-    { id: "meteo", label: t.nav.meteo, icon: Wind },
-    { id: "flotte", label: t.nav.flotte, icon: UsersThree },
-    { id: "cooperative", label: t.nav.cooperative, icon: ChartLineUp },
-    { id: "reglages", label: t.nav.reglages, icon: GearSix },
+function useNavigation(t) {
+  return [
+    {
+      id: "today",
+      label: t.nav.groupToday,
+      items: [
+        { id: "accueil", label: t.nav.accueil, icon: Compass },
+        { id: "sorties", label: t.nav.sorties, icon: FishSimple },
+        { id: "meteo", label: t.nav.meteo, icon: Wind },
+      ],
+    },
+    {
+      id: "coop",
+      label: t.nav.groupCoop,
+      items: [
+        { id: "flotte", label: t.nav.flotte, icon: UsersThree },
+        { id: "cooperative", label: t.nav.cooperative, icon: ChartLineUp },
+      ],
+    },
+    {
+      id: "system",
+      label: t.nav.groupSystem,
+      items: [{ id: "reglages", label: t.nav.reglages, icon: GearSix }],
+    },
   ];
+}
+
+function EtatApi({ compact = false }) {
+  const { apiMode, t } = useApp();
+  const [checking, setChecking] = useState(false);
 
   async function handleReconnect() {
     setChecking(true);
@@ -61,135 +88,188 @@ export default function Layout({ page, onNavigate, children }) {
     setChecking(false);
   }
 
+  const live = apiMode === "live";
   return (
-    <div className="min-h-[100dvh] flex flex-col">
-      <header className="sticky top-0 z-30 h-16 border-b border-border bg-background/85 backdrop-blur-md">
-        <div className="mx-auto flex h-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+    <button
+      type="button"
+      onClick={handleReconnect}
+      title={live ? t.nav.liveApi : t.nav.reconnect}
+      className={`inline-flex items-center gap-2 rounded-md text-[0.78rem] text-muted-foreground transition-colors hover:text-foreground ${
+        compact ? "h-9 px-2" : "h-8 w-full px-3 hover:bg-sidebar-accent"
+      }`}
+    >
+      <span className="relative flex size-2">
+        {live && (
+          <span
+            aria-hidden="true"
+            className="absolute inline-flex size-full animate-ping rounded-full opacity-50 motion-reduce:hidden"
+            style={{ background: "var(--statut-partez)", animationDuration: "2.4s" }}
+          />
+        )}
+        <span
+          aria-hidden="true"
+          className="relative inline-flex size-2 rounded-full"
+          style={{ background: live ? "var(--statut-partez)" : "var(--statut-attendez)" }}
+        />
+      </span>
+      <span className={compact ? "sr-only sm:not-sr-only" : ""}>
+        {live ? t.nav.liveApi : t.nav.demoMode}
+      </span>
+      {checking && <ArrowsClockwise size={12} className="animate-spin" />}
+    </button>
+  );
+}
+
+function ProchainEnvoi() {
+  const { t } = useApp();
+  const minutes = useMinutesAvantEnvoi();
+  const h = Math.floor(minutes / 60);
+  const m = String(minutes % 60).padStart(2, "0");
+  const delai =
+    h > 0 ? t.nav.inHours.replace("{h}", h).replace("{m}", m) : t.nav.inMinutes.replace("{m}", minutes);
+
+  return (
+    <div className="mx-3 rounded-lg border border-sidebar-border bg-background/40 px-3 py-2.5">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[0.75rem] text-muted-foreground">{t.nav.nextDispatch}</span>
+        <Alarm size={15} weight="fill" style={{ color: "var(--soleil)" }} />
+      </div>
+      <p className="mt-0.5 flex items-baseline gap-2">
+        <span className="font-mono text-[1.05rem] font-medium tabular-nums">03:30</span>
+        <span className="text-[0.75rem] tabular-nums text-muted-foreground">{delai}</span>
+      </p>
+    </div>
+  );
+}
+
+function Reglages({ compact = false }) {
+  const { lang, toggleLang, theme, toggleTheme, t } = useApp();
+  const btn =
+    "inline-flex h-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground";
+  return (
+    <div className={`flex items-center ${compact ? "gap-0.5" : "gap-1 px-3"}`}>
+      <button
+        type="button"
+        onClick={toggleLang}
+        aria-label={t.nav.switchLangAria}
+        className={`${btn} min-w-9 px-2 font-mono text-[0.75rem] font-medium uppercase`}
+      >
+        {lang === "fr" ? "EN" : "FR"}
+      </button>
+      <button
+        type="button"
+        onClick={toggleTheme}
+        aria-label={theme === "dark" ? t.nav.toggleLight : t.nav.toggleDark}
+        className={`${btn} w-9`}
+      >
+        {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
+      </button>
+    </div>
+  );
+}
+
+export default function Layout({ page, onNavigate, children }) {
+  const { t } = useApp();
+  const groupes = useNavigation(t);
+  const tous = groupes.flatMap((g) => g.items);
+
+  return (
+    <div className="min-h-[100dvh] lg:grid lg:grid-cols-[15.5rem_1fr]">
+      {/* ---------- barre latérale (≥ lg) ---------- */}
+      <aside className="sticky top-0 hidden h-[100dvh] flex-col border-r border-sidebar-border bg-sidebar lg:flex">
+        <button
+          type="button"
+          onClick={() => onNavigate("accueil")}
+          className="flex items-center gap-2.5 px-5 pt-5 pb-6 text-left"
+        >
+          <Marque />
+          <span className="leading-tight">
+            <span className="block text-[0.95rem] font-semibold tracking-[-0.01em]">Pêche-Sat CI</span>
+            <span className="block text-[0.75rem] text-muted-foreground">{t.nav.subtitle}</span>
+          </span>
+        </button>
+
+        <nav className="flex-1 space-y-6 overflow-y-auto px-2" aria-label={t.nav.mobileMenu}>
+          {groupes.map((g) => (
+            <div key={g.id}>
+              <p className="coque-groupe">{g.label}</p>
+              <ul className="space-y-0.5">
+                {g.items.map(({ id, label, icon: Icon }) => (
+                  <li key={id}>
+                    <button
+                      type="button"
+                      onClick={() => onNavigate(id)}
+                      aria-current={page === id ? "page" : undefined}
+                      className="coque-lien"
+                    >
+                      <Icon size={18} weight={page === id ? "fill" : "regular"} />
+                      <span>{label}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </nav>
+
+        <div className="space-y-2 border-t border-sidebar-border py-3">
+          <ProchainEnvoi />
+          <div className="px-2">
+            <EtatApi />
+          </div>
+          <Reglages />
+        </div>
+      </aside>
+
+      <div className="flex min-w-0 flex-col">
+        {/* ---------- barre du haut (< lg) ---------- */}
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-border bg-background/90 px-4 backdrop-blur-md lg:hidden">
           <button
             type="button"
             onClick={() => onNavigate("accueil")}
-            className="flex items-center gap-2.5 text-left whitespace-nowrap"
+            className="flex items-center gap-2 text-left"
           >
-            <Marque />
-            <div className="hidden leading-tight sm:block">
-              <p className="font-mono text-[0.8rem] font-semibold tracking-[0.08em] text-foreground">
-                PÊCHE-SAT CI
-              </p>
-              <p className="text-[0.66rem] text-muted-foreground">{t.nav.subtitle}</p>
-            </div>
+            <Marque taille={28} />
+            <span className="text-[0.92rem] font-semibold tracking-[-0.01em]">Pêche-Sat CI</span>
           </button>
-
-          <nav className="hidden items-center gap-1 lg:flex" aria-label={t.nav.mobileMenu}>
-            {onglets.map(({ id, label, icon: Icon }) => {
-              const actif = page === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => onNavigate(id)}
-                  aria-current={actif ? "page" : undefined}
-                  className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-[0.82rem] font-medium whitespace-nowrap transition-colors ${
-                    actif
-                      ? "bg-primary text-primary-foreground shadow-sm"
-                      : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-                  }`}
-                >
-                  <Icon size={17} weight={actif ? "fill" : "regular"} />
-                  <span>{label}</span>
-                </button>
-              );
-            })}
-          </nav>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleReconnect}
-              title={apiMode === "demo" ? t.nav.reconnect : t.nav.liveApi}
-              className="hidden items-center gap-1.5 rounded-full border border-border bg-card px-2.5 py-1 font-mono text-[0.68rem] font-medium whitespace-nowrap text-muted-foreground transition-colors hover:border-primary/50 hover:text-foreground xl:inline-flex"
-            >
-              <span
-                aria-hidden="true"
-                className="size-1.5 rounded-full"
-                style={{
-                  background:
-                    apiMode === "live"
-                      ? "var(--statut-partez)"
-                      : "var(--statut-attendez)",
-                }}
-              />
-              <span>{apiMode === "live" ? t.nav.liveApi : t.nav.demoMode}</span>
-              {checking && <ArrowsClockwise size={12} className="animate-spin" />}
-            </button>
-
-            <button
-              type="button"
-              onClick={toggleLang}
-              aria-label={t.nav.switchLangAria}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 font-mono text-xs font-semibold uppercase text-foreground transition-colors hover:border-primary/50"
-            >
-              <Globe size={15} className="text-primary" />
-              <span>{lang === "fr" ? "EN" : "FR"}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={theme === "dark" ? t.nav.toggleLight : t.nav.toggleDark}
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-foreground transition-colors hover:border-primary/50"
-            >
-              {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setMobileOpen((prev) => !prev)}
-              aria-label={t.nav.mobileMenu}
-              aria-expanded={mobileOpen}
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-card text-foreground lg:hidden"
-            >
-              {mobileOpen ? <X size={18} /> : <List size={18} />}
-            </button>
+          <div className="flex items-center gap-1">
+            <EtatApi compact />
+            <Reglages compact />
           </div>
-        </div>
+        </header>
 
-        {mobileOpen && (
-          <div className="border-b border-border bg-background/95 px-4 py-3 backdrop-blur-md lg:hidden">
-            <nav className="grid grid-cols-2 gap-2" aria-label={t.nav.mobileMenu}>
-              {onglets.map(({ id, label, icon: Icon }) => {
-                const actif = page === id;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => {
-                      onNavigate(id);
-                      setMobileOpen(false);
-                    }}
-                    aria-current={actif ? "page" : undefined}
-                    className={`flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium ${
-                      actif
-                        ? "bg-primary text-primary-foreground"
-                        : "bg-card text-foreground hover:bg-secondary"
-                    }`}
-                  >
-                    <Icon size={17} weight={actif ? "fill" : "regular"} />
-                    <span>{label}</span>
-                  </button>
-                );
-              })}
-            </nav>
-          </div>
-        )}
-      </header>
+        <main
+          key={page}
+          className="page-entree mx-auto w-full max-w-[84rem] flex-1 px-4 pt-6 pb-28 sm:px-6 lg:px-10 lg:pt-10 lg:pb-10"
+        >
+          {children}
+        </main>
 
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6">{children}</main>
+        <footer className="mx-auto hidden w-full max-w-[84rem] px-4 pb-8 sm:px-6 lg:block lg:px-10">
+          <p className="max-w-[90ch] border-t border-border pt-4 text-[0.75rem] leading-relaxed text-muted-foreground">
+            {t.nav.footerNote}
+          </p>
+        </footer>
+      </div>
 
-      <footer className="mx-auto w-full max-w-7xl px-4 pb-8 sm:px-6">
-        <p className="border-t border-border pt-4 text-[0.74rem] leading-relaxed text-muted-foreground">
-          {t.nav.footerNote}
-        </p>
-      </footer>
+      {/* ---------- onglets du bas (< lg) ---------- */}
+      <nav
+        aria-label={t.nav.mobileMenu}
+        className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-border bg-background/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
+      >
+        {tous.map(({ id, label, icon: Icon }) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => onNavigate(id)}
+            aria-current={page === id ? "page" : undefined}
+            className="onglet-mobile"
+          >
+            <Icon size={21} weight={page === id ? "fill" : "regular"} />
+            <span className="max-w-full truncate px-0.5">{label}</span>
+          </button>
+        ))}
+      </nav>
     </div>
   );
 }

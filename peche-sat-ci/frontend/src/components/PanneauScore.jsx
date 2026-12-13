@@ -5,6 +5,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import BoutonEcoute from "@/components/BoutonEcoute";
 import DecisionBadge from "@/components/DecisionBadge";
+import ScoreAnime from "@/components/ScoreAnime";
+import { decision } from "@/lib/statut";
 import { joursDepuis, mesure } from "@/lib/format";
 
 function messagePecheur(score) {
@@ -17,7 +19,7 @@ const SEUIL_ANCIEN_JOURS = 30;
 function Ligne({ libelle, valeur }) {
   return (
     <div className="flex items-baseline justify-between gap-3 py-2">
-      <span className="font-mono text-[0.68rem] tracking-[0.08em] text-muted-foreground uppercase">
+      <span className="text-muted-foreground text-[0.75rem]">
         {libelle}
       </span>
       <span className="font-mono text-[0.9rem] tabular-nums">{valeur}</span>
@@ -31,9 +33,9 @@ export default function PanneauScore({ score, chargement, erreur }) {
   const chlADepassee = ageChlA != null && ageChlA > SEUIL_ANCIEN_JOURS;
 
   return (
-    <Card className="h-full rounded-xl">
+    <Card className="h-full rounded-xl shadow-[var(--ombre-panneau)]">
       <CardContent className="p-5">
-        <p className="font-mono text-[0.7rem] tracking-[0.14em] text-muted-foreground uppercase">
+        <p className="text-[0.9375rem] font-semibold tracking-[-0.01em] text-foreground">
           {t.scorePanel.heading}
         </p>
 
@@ -58,7 +60,7 @@ export default function PanneauScore({ score, chargement, erreur }) {
             <div className="flex flex-wrap items-center gap-2">
               <DecisionBadge valeur={score.decision} />
               <span
-                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-secondary/60 px-2 py-1 font-mono text-[0.64rem] tracking-[0.06em] text-muted-foreground uppercase"
+                className="inline-flex items-center gap-1.5 rounded-md border border-border bg-secondary/60 px-2 py-1 text-muted-foreground text-[0.75rem]"
                 title={t.map.fusionTitle}
               >
                 <StackSimple size={12} weight="bold" />
@@ -66,19 +68,12 @@ export default function PanneauScore({ score, chargement, erreur }) {
               </span>
             </div>
 
-            <div className="flex items-baseline gap-2">
-              <span className="text-[2.6rem] leading-none font-semibold tabular-nums tracking-[-0.02em]">
-                {score.score}
-              </span>
-              <span className="font-mono text-[0.72rem] tracking-[0.12em] text-muted-foreground">
-                / 100
-              </span>
-            </div>
+            <ScoreAnime valeur={score.score} couleur={decision(score.decision).jeton} />
 
             <p className="text-sm text-muted-foreground">{score.message}</p>
 
             <div className="rounded-lg border border-border bg-background/60 p-3">
-              <p className="font-mono text-[0.6rem] tracking-[0.1em] text-muted-foreground uppercase">
+              <p className="text-muted-foreground text-[0.75rem]">
                 {t.scorePanel.smsLabel}
               </p>
               <p className="mt-1.5 font-mono text-[0.82rem] text-foreground">
@@ -136,7 +131,7 @@ export default function PanneauScore({ score, chargement, erreur }) {
               </div>
             )}
 
-            <div className="space-y-0.5 font-mono text-[0.68rem] tracking-[0.06em] text-muted-foreground uppercase">
+            <div className="space-y-0.5 text-muted-foreground text-[0.75rem]">
               {score.donnees_du && (
                 <p>{t.scorePanel.chlaDate.replace("{date}", score.donnees_du)}</p>
               )}

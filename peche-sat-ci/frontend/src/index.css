@@ -9,133 +9,125 @@
 @config "../tailwind.config.js";
 
 /* ============================================================
-   PÊCHE-SAT CI — Système visuel « Lagune »
-   Espace de pilotage clair, coastal, franc.
-
-   Direction : lumière du matin sur l'eau. Fond blanc cassé teinté
-   aqua, surfaces blanches, texte encre de mer. L'accent de marque
-   est un teal océan vif ; un corail « lever de jour » ponctue les
-   moments clés (envoi matinal). Vert / ambre / rouge restent
-   réservés aux trois décisions PARTEZ / ATTENDEZ / ÉVITEZ.
+   PÊCHE-SAT CI — Système visuel « Lagune » (clair) / « Mer de nuit » (sombre)
+   Aligné sur la vitrine publique : fond mer de nuit, panneaux
+   ardoise, accent ambre « lever du jour » pour les actions.
+   Vert / ambre / rouge restent réservés aux trois décisions
+   PARTEZ / ATTENDEZ / ÉVITEZ. Mode clair « Sable » en option :
+   papier chaud, encre de mer, même ambre assombri.
    ============================================================ */
 
 :root {
-  /* ---- rayon unique pour toute l'app ---- */
-  --radius: 0.75rem;
+  --radius: 0.625rem;
 
-  /* ---- surfaces ---- */
-  --background: oklch(0.985 0.008 200);      /* blanc cassé, souffle aqua */
-  --foreground: oklch(0.28 0.045 225);       /* encre de mer, chaude */
+  /* ---- Lagune : lumière du matin sur l'eau ---- */
+  --background: oklch(0.982 0.007 200);      /* blanc cassé, souffle aqua */
+  --foreground: oklch(0.27 0.04 228);        /* encre de mer */
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.28 0.045 225);
+  --card-foreground: oklch(0.27 0.04 228);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.28 0.045 225);
+  --popover-foreground: oklch(0.27 0.04 228);
 
-  /* ---- interactif : le teal océan est l'accent de marque ---- */
-  --primary: oklch(0.605 0.135 210);         /* teal cyan vif */
-  --primary-foreground: oklch(0.99 0.01 200);
-  --secondary: oklch(0.955 0.016 205);       /* surface neutre, teinte aqua */
-  --secondary-foreground: oklch(0.34 0.045 222);
-  --muted: oklch(0.96 0.013 205);
-  --muted-foreground: oklch(0.48 0.032 222); /* 4.9:1 sur blanc */
-  --accent: oklch(0.95 0.022 205);           /* survol / surface active discrète */
-  --accent-foreground: oklch(0.34 0.045 222);
+  --primary: oklch(0.56 0.12 215);           /* teal océan, 4.6:1 sur blanc */
+  --primary-foreground: oklch(0.99 0.008 200);
+  --secondary: oklch(0.958 0.012 205);
+  --secondary-foreground: oklch(0.32 0.04 225);
+  --muted: oklch(0.962 0.01 205);
+  --muted-foreground: oklch(0.48 0.028 225);
+  --accent: oklch(0.95 0.02 205);
+  --accent-foreground: oklch(0.32 0.04 225);
+  --destructive: oklch(0.56 0.19 25);
 
-  --destructive: oklch(0.575 0.2 25);
+  --border: oklch(0.912 0.012 210);
+  --input: oklch(0.885 0.014 210);
+  --ring: oklch(0.56 0.12 215);
 
-  --border: oklch(0.905 0.014 210);
-  --input: oklch(0.885 0.016 210);
-  --ring: oklch(0.605 0.135 210);
+  --chart-1: oklch(0.6 0.14 160);
+  --chart-2: oklch(0.7 0.15 65);
+  --chart-3: oklch(0.58 0.19 25);
+  --chart-4: oklch(0.56 0.12 215);
+  --chart-5: oklch(0.62 0.04 230);
 
-  /* ---- séries de graphiques : décisions d'abord, puis neutres ---- */
-  --chart-1: oklch(0.6 0.15 158);            /* PARTEZ  vert de mer */
-  --chart-2: oklch(0.68 0.15 62);            /* ATTENDEZ  ambre */
-  --chart-3: oklch(0.58 0.2 25);             /* ÉVITEZ  rouge */
-  --chart-4: oklch(0.605 0.135 210);         /* teal marque */
-  --chart-5: oklch(0.6 0.05 230);            /* neutre froid */
+  /* second neutre : la barre latérale, un voile d'aqua plus dense */
+  --sidebar: oklch(0.962 0.014 205);
+  --sidebar-foreground: oklch(0.3 0.04 228);
+  --sidebar-primary: oklch(0.56 0.12 215);
+  --sidebar-primary-foreground: oklch(0.99 0.008 200);
+  --sidebar-accent: oklch(1 0 0);
+  --sidebar-accent-foreground: oklch(0.25 0.045 228);
+  --sidebar-border: oklch(0.9 0.016 208);
+  --sidebar-ring: oklch(0.56 0.12 215);
 
-  --sidebar: oklch(0.985 0.008 200);
-  --sidebar-foreground: oklch(0.28 0.045 225);
-  --sidebar-primary: oklch(0.605 0.135 210);
-  --sidebar-primary-foreground: oklch(0.99 0.01 200);
-  --sidebar-accent: oklch(0.95 0.022 205);
-  --sidebar-accent-foreground: oklch(0.34 0.045 222);
-  --sidebar-border: oklch(0.905 0.014 210);
-  --sidebar-ring: oklch(0.605 0.135 210);
+  /* corail « lever du jour » : l'envoi matinal, jamais une décision */
+  --soleil: oklch(0.66 0.16 42);
+  --soleil-sur: color-mix(in oklch, var(--soleil) 11%, var(--card));
 
-  /* ---- corail « lever de jour » : ponctuation, jamais une décision ---- */
-  --soleil: oklch(0.72 0.16 45);
-  --soleil-sur: color-mix(in oklch, var(--soleil) 14%, white);
+  --statut-partez: oklch(0.56 0.13 160);
+  --statut-partez-sur: color-mix(in oklch, var(--statut-partez) 10%, var(--card));
+  --statut-attendez: oklch(0.62 0.15 62);
+  --statut-attendez-sur: color-mix(in oklch, var(--statut-attendez) 12%, var(--card));
+  --statut-evitez: oklch(0.56 0.19 25);
+  --statut-evitez-sur: color-mix(in oklch, var(--statut-evitez) 10%, var(--card));
+  --statut-neutre: oklch(0.55 0.022 230);
 
-  /* ---- jetons sémantiques de décision, réutilisables hors shadcn ---- */
-  --statut-partez: oklch(0.58 0.15 158);
-  --statut-partez-sur: color-mix(in oklch, var(--statut-partez) 12%, white);
-  --statut-attendez: oklch(0.64 0.15 62);
-  --statut-attendez-sur: color-mix(in oklch, var(--statut-attendez) 14%, white);
-  --statut-evitez: oklch(0.575 0.2 25);
-  --statut-evitez-sur: color-mix(in oklch, var(--statut-evitez) 12%, white);
-  --statut-neutre: oklch(0.55 0.025 230);
-
-  /* ombre douce, teintée mer, mode clair */
   --ombre-panneau:
-    0 1px 2px oklch(0.5 0.06 220 / 0.06),
-    0 10px 30px oklch(0.5 0.09 220 / 0.09);
+    0 1px 2px oklch(0.45 0.05 220 / 0.05),
+    0 8px 24px -10px oklch(0.45 0.08 220 / 0.14);
+  --ombre-haute:
+    0 2px 4px oklch(0.45 0.05 220 / 0.06),
+    0 28px 56px -20px oklch(0.45 0.08 220 / 0.26);
 }
 
 .dark {
-  /* ---- surfaces : navires empilés du plus profond au plus proche ---- */
-  --background: oklch(0.17 0.025 245); /* ~#0b131c  fond de mer */
-  --foreground: oklch(0.93 0.012 85); /* ~#f0ebe0  os / sable */
-  --card: oklch(0.21 0.028 245); /* panneau */
-  --card-foreground: oklch(0.93 0.012 85);
-  --popover: oklch(0.23 0.03 245);
-  --popover-foreground: oklch(0.93 0.012 85);
+  /* ---- Mer de nuit : couches du plus profond au plus proche ---- */
+  --background: oklch(0.185 0.022 245);   /* ~#0b131c */
+  --foreground: oklch(0.94 0.014 85);     /* ~#f0ebe0 sable */
+  --card: oklch(0.225 0.024 245);         /* ~#151f2b */
+  --card-foreground: oklch(0.94 0.014 85);
+  --popover: oklch(0.25 0.026 245);
+  --popover-foreground: oklch(0.94 0.014 85);
 
-  /* ---- interactif : l'ambre est le seul accent chromatique ---- */
-  --primary: oklch(0.72 0.13 65); /* ambre brûlé */
+  --primary: oklch(0.74 0.12 68);         /* ~#d99a4e ambre */
   --primary-foreground: oklch(0.2 0.03 60);
-  --secondary: oklch(0.27 0.03 245); /* bouton neutre sur fond sombre */
-  --secondary-foreground: oklch(0.93 0.012 85);
-  --muted: oklch(0.26 0.025 245);
-  --muted-foreground: oklch(0.72 0.02 240); /* ~#9aa8b8 petits textes, 4.9:1 sur card */
-  --accent: oklch(0.27 0.03 245); /* survol / surface active discrète */
-  --accent-foreground: oklch(0.93 0.012 85);
+  --secondary: oklch(0.27 0.026 245);
+  --secondary-foreground: oklch(0.94 0.014 85);
+  --muted: oklch(0.26 0.024 245);
+  --muted-foreground: oklch(0.73 0.018 240);
+  --accent: oklch(0.28 0.028 245);
+  --accent-foreground: oklch(0.94 0.014 85);
+  --destructive: oklch(0.62 0.15 30);
 
-  --destructive: oklch(0.62 0.17 27); /* terre de Sienne, état ÉVITEZ */
+  --border: oklch(0.31 0.024 245);
+  --input: oklch(0.35 0.026 245);
+  --ring: oklch(0.74 0.12 68);
 
-  --border: oklch(0.32 0.028 245);
-  --input: oklch(0.34 0.03 245);
-  --ring: oklch(0.72 0.13 65);
+  --chart-1: oklch(0.72 0.11 160);
+  --chart-2: oklch(0.76 0.12 72);
+  --chart-3: oklch(0.63 0.15 30);
+  --chart-4: oklch(0.62 0.05 235);
+  --chart-5: oklch(0.48 0.03 240);
 
-  /* ---- séries de graphiques : décisions d'abord, puis neutres ---- */
-  --chart-1: oklch(0.74 0.13 158); /* PARTEZ  vert de mer */
-  --chart-2: oklch(0.75 0.13 68); /* ATTENDEZ  ambre */
-  --chart-3: oklch(0.62 0.17 27); /* ÉVITEZ  terre de Sienne */
-  --chart-4: oklch(0.64 0.07 225); /* neutre froid */
-  --chart-5: oklch(0.5 0.04 240);
-
-  --sidebar: oklch(0.19 0.026 245);
-  --sidebar-foreground: oklch(0.93 0.012 85);
-  --sidebar-primary: oklch(0.72 0.13 65);
+  --sidebar: oklch(0.165 0.02 245);       /* ~#070c12 un cran plus profond */
+  --sidebar-foreground: oklch(0.86 0.014 85);
+  --sidebar-primary: oklch(0.74 0.12 68);
   --sidebar-primary-foreground: oklch(0.2 0.03 60);
-  --sidebar-accent: oklch(0.27 0.03 245);
-  --sidebar-accent-foreground: oklch(0.93 0.012 85);
-  --sidebar-border: oklch(0.32 0.028 245);
-  --sidebar-ring: oklch(0.72 0.13 65);
+  --sidebar-accent: oklch(0.235 0.024 245);
+  --sidebar-accent-foreground: oklch(0.96 0.014 85);
+  --sidebar-border: oklch(0.26 0.022 245);
+  --sidebar-ring: oklch(0.74 0.12 68);
 
-  /* ---- jetons sémantiques de décision, réutilisables hors shadcn ---- */
-  --soleil: oklch(0.75 0.14 55);
-  --soleil-sur: color-mix(in oklch, var(--soleil) 14%, var(--card));
-  --statut-partez: oklch(0.74 0.13 158);
-  --statut-partez-sur: color-mix(in oklch, var(--statut-partez) 16%, var(--card));
-  --statut-attendez: oklch(0.75 0.13 68);
-  --statut-attendez-sur: color-mix(in oklch, var(--statut-attendez) 16%, var(--card));
-  --statut-evitez: oklch(0.62 0.17 27);
-  --statut-evitez-sur: color-mix(in oklch, var(--statut-evitez) 18%, var(--card));
-  --statut-neutre: oklch(0.7 0.02 240);
+  --soleil: oklch(0.74 0.12 68);
+  --soleil-sur: color-mix(in oklch, var(--soleil) 13%, var(--card));
+  --statut-partez: oklch(0.72 0.11 160);  /* ~#57b892 vert de mer */
+  --statut-partez-sur: color-mix(in oklch, var(--statut-partez) 15%, var(--card));
+  --statut-attendez: oklch(0.76 0.12 72);
+  --statut-attendez-sur: color-mix(in oklch, var(--statut-attendez) 15%, var(--card));
+  --statut-evitez: oklch(0.63 0.15 30);   /* ~#cf5a4c */
+  --statut-evitez-sur: color-mix(in oklch, var(--statut-evitez) 17%, var(--card));
+  --statut-neutre: oklch(0.7 0.018 240);
 
-  /* ombre teintée nuit, jamais du noir pur */
-  --ombre-panneau: 0 1px 2px oklch(0.1 0.03 245 / 0.5), 0 12px 32px oklch(0.1 0.03 245 / 0.45);
+  --ombre-panneau: 0 1px 2px oklch(0.08 0.02 245 / 0.5), 0 10px 28px -10px oklch(0.08 0.02 245 / 0.6);
+  --ombre-haute: 0 2px 6px oklch(0.08 0.02 245 / 0.5), 0 28px 56px -18px oklch(0.06 0.02 245 / 0.75);
 }
 
 @theme inline {
@@ -215,11 +207,12 @@
     letter-spacing: -0.025em;
     line-height: 1.06;
     text-wrap: balance;
-    color: color-mix(in oklch, var(--foreground) 92%, var(--primary));
+    color: var(--foreground);
   }
 
   h1 {
-    letter-spacing: -0.035em;
+    font-weight: 600;
+    letter-spacing: -0.03em;
   }
 
   /* Chiffres alignés partout : c'est un tableau de bord. */
@@ -227,17 +220,38 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Lumière du matin sur l'eau : un lavis aqua très discret en haut,
-     une pointe de vert de mer en bas. Fixe, sans pointer-events. */
+  /* Une seule lueur, celle du jour qui se lève sur l'horizon,
+     en haut à droite. Fixe, sans pointer-events. */
   body::before {
     content: "";
     position: fixed;
     inset: 0;
     z-index: 0;
     pointer-events: none;
-    background:
-      radial-gradient(ellipse 120% 60% at 50% -12%, oklch(0.8 0.09 205 / 0.16), transparent 60%),
-      radial-gradient(ellipse 100% 55% at 90% 114%, oklch(0.82 0.11 165 / 0.12), transparent 58%);
+    background: radial-gradient(
+      ellipse 70% 45% at 100% -10%,
+      color-mix(in oklch, var(--soleil) 9%, transparent),
+      transparent 70%
+    );
+  }
+
+  ::selection {
+    background: color-mix(in oklch, var(--primary) 32%, transparent);
+    color: var(--foreground);
+  }
+
+  input,
+  textarea {
+    caret-color: var(--primary);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklch, var(--muted-foreground) 35%, transparent) transparent;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
   }
 
   #root {
@@ -299,19 +313,19 @@
 
 :root {
   --canvas: var(--background);
-  --canvas-deep: oklch(0.965 0.014 205);
+  --canvas-deep: oklch(0.965 0.012 205);
   --panel: var(--card);
   --panel-2: var(--secondary);
   --panel-edge: var(--border);
   --line: var(--border);
   --line-strong: oklch(0.82 0.02 210);
   --line-hover: oklch(0.72 0.035 210);
-  --accent-hover: oklch(0.55 0.14 210);
-  --accent-muted: color-mix(in oklch, var(--primary) 12%, white);
+  --accent-hover: oklch(0.5 0.12 215);
+  --accent-muted: color-mix(in oklch, var(--primary) 12%, var(--card));
   --warn: var(--statut-attendez);
   --danger: var(--statut-evitez);
   --text-primary: var(--foreground);
-  --text-secondary: oklch(0.42 0.035 222);
+  --text-secondary: oklch(0.42 0.035 225);
   --text-muted: var(--muted-foreground);
   --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
@@ -331,11 +345,10 @@
 
 .panneau-tete {
   border-bottom: 1px solid var(--border);
-  padding: 0.75rem 1rem;
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.1em;
-  color: var(--text-secondary);
+  padding: 0.85rem 1.1rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--foreground);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -468,12 +481,10 @@
 
 .etiquette {
   display: block;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
-  color: var(--text-secondary);
-  margin-bottom: 0.35rem;
-  text-transform: uppercase;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--foreground);
+  margin-bottom: 0.4rem;
 }
 
 .saisie {
@@ -510,14 +521,12 @@
 
 .tableau th {
   text-align: left;
-  font-family: var(--font-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.08em;
-  font-weight: 400;
+  font-size: 0.75rem;
+  font-weight: 500;
   color: var(--text-muted);
   padding: 0.7rem 1rem;
   border-bottom: 1px solid var(--border);
-  text-transform: uppercase;
+  background: color-mix(in oklch, var(--secondary) 60%, transparent);
 }
 
 .tableau td {
@@ -597,7 +606,7 @@
 
 /* ---------- la carte Leaflet, en tenue claire ---------- */
 .leaflet-container {
-  background: oklch(0.95 0.012 205);
+  background: var(--muted);
   font-family: var(--font-sans);
 }
 
@@ -647,4 +656,105 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
   }
+}
+
+/* ============================================================
+   Coque de l'application : barre latérale groupée, barre du haut,
+   barre d'onglets mobile. La navigation vit dans un second neutre
+   (--sidebar), un cran plus profond que le contenu.
+   ============================================================ */
+.coque-lien {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  height: 2.375rem;
+  padding: 0 0.75rem;
+  border-radius: calc(var(--radius) - 2px);
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: color-mix(in oklch, var(--sidebar-foreground) 78%, transparent);
+  transition:
+    background-color 160ms var(--ease-sortie),
+    color 160ms var(--ease-sortie);
+}
+
+.coque-lien:hover {
+  background: var(--sidebar-accent);
+  color: var(--sidebar-accent-foreground);
+}
+
+.coque-lien[aria-current="page"] {
+  background: var(--sidebar-accent);
+  color: var(--sidebar-accent-foreground);
+}
+
+.coque-lien[aria-current="page"] svg {
+  color: var(--primary);
+}
+
+.coque-lien:active {
+  transform: scale(0.985);
+}
+
+.coque-groupe {
+  padding: 0 0.75rem;
+  margin-bottom: 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: color-mix(in oklch, var(--sidebar-foreground) 55%, transparent);
+}
+
+.onglet-mobile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  min-height: 3.5rem;
+  font-size: 0.625rem;
+  letter-spacing: -0.01em;
+  font-weight: 500;
+  color: var(--muted-foreground);
+  transition: color 160ms var(--ease-sortie);
+}
+
+.onglet-mobile[aria-current="page"] {
+  color: var(--foreground);
+}
+
+.onglet-mobile[aria-current="page"] svg {
+  color: var(--primary);
+}
+
+/* Changement d'onglet : un fondu court, rien de plus. */
+.page-entree {
+  animation: page-entree 220ms var(--ease-sortie) both;
+}
+
+@keyframes page-entree {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+:root {
+  --ease-sortie: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* ---------- la carte Leaflet, en tenue de nuit ---------- */
+.dark .leaflet-container {
+  background: oklch(0.2 0.02 245);
+}
+
+.dark .leaflet-popup-content-wrapper,
+.dark .leaflet-popup-tip {
+  background: var(--popover);
+  color: var(--popover-foreground);
 }

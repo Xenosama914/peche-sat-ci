@@ -6,6 +6,7 @@ import { useApp } from "@/context/AppContext";
 import { mesure } from "@/lib/format";
 import { enPhraseVocale } from "@/lib/vocal";
 import Reveal from "@/components/Reveal";
+import EnTete from "@/components/EnTete";
 import BoutonEcoute from "@/components/BoutonEcoute";
 import DecisionBadge from "@/components/DecisionBadge";
 import { Button } from "@/components/ui/button";
@@ -73,7 +74,7 @@ function PanneauDetailZone({ zone, score, conf, onFermer, lang, t }) {
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-[1.1rem]">{zone.libelle}</h3>
             <DecisionBadge valeur={score.decision} taille="sm" />
-            <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-secondary/60 px-2 py-1 font-mono text-[0.62rem] tracking-[0.06em] text-muted-foreground uppercase">
+            <span className="inline-flex items-center gap-1.5 rounded-md border border-border bg-secondary/60 px-2 py-1 text-muted-foreground text-[0.75rem]">
               <StackSimple size={12} weight="bold" />
               {t.map.fusionBadge}
             </span>
@@ -110,7 +111,7 @@ function PanneauDetailZone({ zone, score, conf, onFermer, lang, t }) {
               [t.sorties.detailSmsCode, smsCode(score)],
             ].map(([k, v]) => (
               <div key={k}>
-                <p className="font-mono text-[0.6rem] tracking-[0.1em] text-muted-foreground uppercase">
+                <p className="text-muted-foreground text-[0.75rem]">
                   {k}
                 </p>
                 <p className="mt-1 font-mono text-[0.84rem] tabular-nums">{v}</p>
@@ -119,7 +120,7 @@ function PanneauDetailZone({ zone, score, conf, onFermer, lang, t }) {
           </div>
 
           <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-border p-4">
-            <p className="font-mono text-[0.58rem] tracking-[0.1em] text-muted-foreground uppercase">
+            <p className="text-muted-foreground text-[0.75rem]">
               {t.sorties.detailConfidenceTitle}
             </p>
             <div
@@ -215,31 +216,23 @@ export default function SortiesReco() {
 
   return (
     <div className="space-y-6">
-      <Reveal>
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="text-[clamp(1.6rem,3vw,2.2rem)]">{t.sorties.title}</h1>
-            <p className="mt-2 max-w-[58ch] text-sm text-muted-foreground">
-              {t.sorties.subtitle}
-            </p>
-          </div>
+      <EnTete
+        titre={t.sorties.title}
+        sousTitre={t.sorties.subtitle}
+        actions={
           <Button onClick={sonderTout} disabled={toutEnCours || !zones}>
-            {toutEnCours ? (
-              <CircleNotch className="animate-spin" />
-            ) : (
-              <Waves weight="regular" />
-            )}
+            {toutEnCours ? <CircleNotch className="animate-spin" /> : <Waves weight="regular" />}
             {toutEnCours ? t.sorties.probingAll : t.sorties.probeAll}
           </Button>
-        </div>
-      </Reveal>
+        }
+      />
 
       {regions.length > 0 && (
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => setRegionFilter("all")}
-            className={`rounded-full px-3.5 py-1.5 font-mono text-xs font-medium transition-colors ${
+            className={`rounded-full px-3.5 py-1.5 text-[0.8125rem] font-medium transition-colors ${
               regionFilter === "all"
                 ? "bg-primary text-primary-foreground"
                 : "border border-border bg-card text-muted-foreground hover:text-foreground"
@@ -252,7 +245,7 @@ export default function SortiesReco() {
               key={reg}
               type="button"
               onClick={() => setRegionFilter(reg)}
-              className={`rounded-full px-3.5 py-1.5 font-mono text-xs font-medium transition-colors ${
+              className={`rounded-full px-3.5 py-1.5 text-[0.8125rem] font-medium transition-colors ${
                 regionFilter === reg
                   ? "bg-primary text-primary-foreground"
                   : "border border-border bg-card text-muted-foreground hover:text-foreground"
