@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CircleNotch, StackSimple, Waves, X } from "@phosphor-icons/react";
 
 import { listerZones, obtenirConfianceZones, obtenirScore } from "@/api/client";
@@ -156,6 +156,14 @@ export default function SortiesReco() {
   const [resultats, setResultats] = useState({});
   const [confiance, setConfiance] = useState({});
   const [detailCle, setDetailCle] = useState(null);
+  const refDetail = useRef(null);
+
+  // Le panneau de détail s'ouvre sous le tableau : on l'amène à l'écran.
+  useEffect(() => {
+    if (!detailCle || !refDetail.current) return;
+    const reduit = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    refDetail.current.scrollIntoView({ behavior: reduit ? "auto" : "smooth", block: "nearest" });
+  }, [detailCle]);
   const [toutEnCours, setToutEnCours] = useState(false);
 
   useEffect(() => {
@@ -360,14 +368,16 @@ export default function SortiesReco() {
 
       {zones && detailCle && resultats[detailCle]?.score && (
         <Reveal delay={0.05}>
-          <PanneauDetailZone
-            zone={zones.find((z) => z.cle === detailCle)}
-            score={resultats[detailCle].score}
-            conf={confiance[detailCle]}
-            onFermer={() => setDetailCle(null)}
-            lang={lang}
-            t={t}
-          />
+          <div ref={refDetail} className="scroll-mb-24 lg:scroll-mb-6">
+            <PanneauDetailZone
+              zone={zones.find((z) => z.cle === detailCle)}
+              score={resultats[detailCle].score}
+              conf={confiance[detailCle]}
+              onFermer={() => setDetailCle(null)}
+              lang={lang}
+              t={t}
+            />
+          </div>
         </Reveal>
       )}
 

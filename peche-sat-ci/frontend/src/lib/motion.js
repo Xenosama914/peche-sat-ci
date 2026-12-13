@@ -2,7 +2,7 @@ import gsap from "gsap";
 
 // Courbes et durées partagées : tout le mouvement de l'espace vient d'ici.
 export const EASE = "expo.out";
-export const DUREE = { micro: 0.18, ui: 0.32, recit: 0.9 };
+export const DUREE = { micro: 0.18, ui: 0.26, recit: 0.9 };
 
 export function mouvementReduit() {
   return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;

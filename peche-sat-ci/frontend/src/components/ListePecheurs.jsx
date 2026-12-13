@@ -130,7 +130,7 @@ export default function ListePecheurs({
                     style={{
                       "--i": i,
                       ...(selectionne
-                        ? { background: "color-mix(in oklch, var(--primary) 12%, var(--card))" }
+                        ? { background: "color-mix(in oklab, var(--primary) 12%, var(--card))" }
                         : {}),
                     }}
                   >

@@ -148,7 +148,7 @@ function ProchainEnvoi() {
 function Reglages({ compact = false }) {
   const { lang, toggleLang, theme, toggleTheme, t } = useApp();
   const btn =
-    "inline-flex h-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-sidebar-accent hover:text-foreground";
+    "inline-flex h-9 items-center justify-center rounded-md text-foreground/75 transition-colors hover:bg-sidebar-accent hover:text-foreground";
   return (
     <div className={`flex items-center ${compact ? "gap-0.5" : "gap-1 px-3"}`}>
       <button

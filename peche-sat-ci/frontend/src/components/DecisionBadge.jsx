@@ -13,8 +13,8 @@ export default function DecisionBadge({ valeur, taille = "md" }) {
       className={`inline-flex items-center gap-1.5 rounded-md border font-mono tracking-[0.04em] whitespace-nowrap ${paddings}`}
       style={{
         color: d.jeton,
-        borderColor: `color-mix(in oklch, ${d.jeton} 42%, transparent)`,
-        background: `color-mix(in oklch, ${d.jeton} 14%, var(--card))`,
+        borderColor: `color-mix(in oklab, ${d.jeton} 42%, transparent)`,
+        background: `color-mix(in oklab, ${d.jeton} 14%, var(--card))`,
       }}
     >
       <span

@@ -165,25 +165,36 @@ function RetoursPecheurs({ retours, t }) {
         <p className="mt-1 mb-4 text-[0.78rem] text-muted-foreground">
           {t.coop.inboundSub}
         </p>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="flex h-2.5 overflow-hidden rounded-full bg-secondary" aria-hidden="true">
           {lignes.map((l) => (
-            <div key={l.code} className="rounded-lg border border-border p-3.5">
-              <div className="flex items-center gap-1.5">
-                <span
-                  aria-hidden="true"
-                  className="size-1.5 rounded-full"
-                  style={{ background: l.jeton }}
-                />
-                <span className="text-muted-foreground text-[0.75rem]">
-                  {l.libelle}
-                </span>
-              </div>
-              <p className="mt-2 text-[1.7rem] leading-none font-semibold tabular-nums">
-                {l.valeur}
-              </p>
-            </div>
+            <div
+              key={l.code}
+              className="h-full transition-[width] duration-500"
+              style={{
+                width: r.total ? `${(l.valeur / r.total) * 100}%` : "0%",
+                background: l.jeton,
+              }}
+            />
           ))}
         </div>
+        <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-3">
+          {lignes.map((l) => (
+            <div key={l.code} className="flex items-baseline justify-between gap-3 sm:block">
+              <dt className="flex items-center gap-1.5 text-[0.8125rem] text-muted-foreground">
+                <span aria-hidden="true" className="size-2 rounded-full" style={{ background: l.jeton }} />
+                {l.libelle}
+              </dt>
+              <dd className="mt-1 text-[1.6rem] leading-none font-semibold tabular-nums">
+                {l.valeur}
+                {r.total > 0 && (
+                  <span className="ml-1.5 text-[0.8125rem] font-normal text-muted-foreground">
+                    {Math.round((l.valeur / r.total) * 100)} %
+                  </span>
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </CardContent>
     </Card>
   );

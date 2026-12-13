@@ -6,6 +6,7 @@ import { useApp } from "@/context/AppContext";
 import { mesure } from "@/lib/format";
 import Reveal from "@/components/Reveal";
 import EnTete from "@/components/EnTete";
+import EchelleVent from "@/components/EchelleVent";
 import DecisionBadge from "@/components/DecisionBadge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -106,6 +107,8 @@ export default function MeteoSecurite() {
 
               {etat.erreur && <p className="alerte alerte-erreur">{etat.erreur}</p>}
 
+              <EchelleVent vent={s ? s.vent_m_s : null} />
+
               {s && (
                 <div className="flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-border pt-5">
                   <div>
@@ -124,8 +127,8 @@ export default function MeteoSecurite() {
                     className="flex items-center gap-2 rounded-lg border px-3.5 py-2.5 text-sm font-medium"
                     style={{
                       color: v.jeton,
-                      borderColor: `color-mix(in oklch, ${v.jeton} 42%, transparent)`,
-                      background: `color-mix(in oklch, ${v.jeton} 12%, var(--card))`,
+                      borderColor: `color-mix(in oklab, ${v.jeton} 42%, transparent)`,
+                      background: `color-mix(in oklab, ${v.jeton} 12%, var(--card))`,
                     }}
                   >
                     {s.vent_m_s >= VIGILANCE ? (
