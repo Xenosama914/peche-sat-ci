@@ -373,8 +373,8 @@ function TableauBord({ donnees, onDeconnexion }) {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {donnees.dernieres_alertes.map((a) => (
-                  <TableRow key={a.id}>
+                {donnees.dernieres_alertes.map((a, i) => (
+                  <TableRow key={a.id} style={{ "--i": i }}>
                     <TableCell className="font-medium text-foreground">{a.pecheur_nom}</TableCell>
                     <TableCell>
                       <DecisionBadge valeur={a.decision} taille="sm" />

@@ -119,7 +119,7 @@ export default function ListePecheurs({
               </TableRow>
             </TableHeader>
             <TableBody>
-              {filtered.map((p) => {
+              {filtered.map((p, i) => {
                 const selectionne = pecheurSelectionneId === p.id;
                 return (
                   <TableRow
@@ -127,14 +127,12 @@ export default function ListePecheurs({
                     onClick={() => onSelectionner?.(p)}
                     data-state={selectionne ? "selected" : undefined}
                     className="cursor-pointer"
-                    style={
-                      selectionne
-                        ? {
-                            background: "color-mix(in oklch, var(--primary) 14%, var(--card))",
-                            boxShadow: "inset 3px 0 0 var(--primary)",
-                          }
-                        : undefined
-                    }
+                    style={{
+                      "--i": i,
+                      ...(selectionne
+                        ? { background: "color-mix(in oklch, var(--primary) 12%, var(--card))" }
+                        : {}),
+                    }}
                   >
                     <TableCell className="pl-3">
                       {selectionne ? (

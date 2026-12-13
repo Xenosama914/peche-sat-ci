@@ -110,7 +110,7 @@ export default function CarteScore({
             const lu = Boolean(z.decision);
             return (
               <CircleMarker
-                key={z.cle}
+                key={`${z.cle}-${z.decision || "aucune"}`}
                 center={[z.latitude, z.longitude]}
                 radius={z.decision === "PARTEZ" ? 9 : 7}
                 ref={(m) => {
@@ -121,6 +121,7 @@ export default function CarteScore({
                   fillColor: c,
                   fillOpacity: lu ? 0.58 : 0.18,
                   weight: z.decision === "PARTEZ" ? 3 : 1.5,
+                  className: z.decision === "PARTEZ" ? "marqueur-partez" : "",
                 }}
               >
                 <Tooltip direction="top" offset={[0, -6]}>

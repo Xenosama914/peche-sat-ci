@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import {
   Alarm,
   ArrowsClockwise,
@@ -14,6 +15,8 @@ import {
 
 import { useApp } from "@/context/AppContext";
 import { verifierSante } from "@/api/client";
+import IndicateurGlissant from "@/components/IndicateurGlissant";
+import { basculerAvecTransition } from "@/lib/motion";
 
 /* Envoi matinal : 03:30 à Abidjan (UTC+0, sans heure d'été). */
 const ENVOI_H = 3;
@@ -158,11 +161,18 @@ function Reglages({ compact = false }) {
       </button>
       <button
         type="button"
-        onClick={toggleTheme}
+        onClick={(e) =>
+          basculerAvecTransition(e, () => {
+            document.documentElement.classList.toggle("dark", theme !== "dark");
+            flushSync(toggleTheme);
+          })
+        }
         aria-label={theme === "dark" ? t.nav.toggleLight : t.nav.toggleDark}
         className={`${btn} w-9`}
       >
-        {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
+        <span key={theme} className="icone-theme inline-flex">
+          {theme === "dark" ? <Sun size={17} /> : <Moon size={17} />}
+        </span>
       </button>
     </div>
   );
@@ -172,6 +182,8 @@ export default function Layout({ page, onNavigate, children }) {
   const { t } = useApp();
   const groupes = useNavigation(t);
   const tous = groupes.flatMap((g) => g.items);
+  const navLaterale = useRef(null);
+  const navMobile = useRef(null);
 
   return (
     <div className="min-h-[100dvh] lg:grid lg:grid-cols-[15.5rem_1fr]">
@@ -189,7 +201,17 @@ export default function Layout({ page, onNavigate, children }) {
           </span>
         </button>
 
-        <nav className="flex-1 space-y-6 overflow-y-auto px-2" aria-label={t.nav.mobileMenu}>
+        <nav
+          ref={navLaterale}
+          className="relative flex-1 space-y-6 overflow-y-auto px-2"
+          aria-label={t.nav.mobileMenu}
+        >
+          <IndicateurGlissant
+            conteneur={navLaterale}
+            cle={page}
+            axe="y"
+            className="inset-x-2 top-0 rounded-md bg-sidebar-accent shadow-[0_1px_2px_oklch(0.4_0.05_220/0.08),0_4px_12px_-6px_oklch(0.4_0.06_220/0.18)]"
+          />
           {groupes.map((g) => (
             <div key={g.id}>
               <p className="coque-groupe">{g.label}</p>
@@ -255,8 +277,15 @@ export default function Layout({ page, onNavigate, children }) {
       {/* ---------- onglets du bas (< lg) ---------- */}
       <nav
         aria-label={t.nav.mobileMenu}
+        ref={navMobile}
         className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-border bg-background/92 pb-[env(safe-area-inset-bottom)] backdrop-blur-md lg:hidden"
       >
+        <IndicateurGlissant
+          conteneur={navMobile}
+          cle={page}
+          axe="x"
+          className="top-0 left-0 h-0.5 rounded-full bg-primary"
+        />
         {tous.map(({ id, label, icon: Icon }) => (
           <button
             key={id}

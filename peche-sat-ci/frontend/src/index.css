@@ -685,9 +685,94 @@
   color: var(--sidebar-accent-foreground);
 }
 
-.coque-lien[aria-current="page"] {
-  background: var(--sidebar-accent);
+.coque-lien {
+  z-index: 1;
+}
+
+.coque-lien[aria-current="page"],
+.coque-lien[aria-current="page"]:hover {
+  background: transparent;
   color: var(--sidebar-accent-foreground);
+}
+
+.coque-lien:hover:not([aria-current="page"]) {
+  background: color-mix(in oklch, var(--sidebar-accent) 55%, transparent);
+}
+
+.coque-lien svg,
+.onglet-mobile svg {
+  transition: transform 220ms var(--ease-sortie);
+}
+
+.coque-lien:hover svg {
+  transform: translateX(1px) scale(1.06);
+}
+
+.onglet-mobile:active svg {
+  transform: scale(0.88);
+}
+
+/* Bascule de thème : l'icône tourne en entrant. */
+.icone-theme {
+  animation: icone-theme 420ms var(--ease-sortie) both;
+}
+
+@keyframes icone-theme {
+  from {
+    opacity: 0;
+    transform: rotate(-90deg) scale(0.6);
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+/* Micro-interaction commune : un bouton cède légèrement sous le doigt. */
+[data-slot="button"]:active:not(:disabled),
+.bouton:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+[data-slot="button"] {
+  transition-property: color, background-color, border-color, box-shadow, transform;
+  transition-duration: 160ms;
+  transition-timing-function: var(--ease-sortie);
+}
+
+/* Carte : les zones propices respirent doucement. */
+.marqueur-partez {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: marqueur-respire 2.8s ease-in-out infinite;
+}
+
+@keyframes marqueur-respire {
+  0%,
+  100% {
+    stroke-opacity: 1;
+    stroke-width: 3px;
+  }
+  50% {
+    stroke-opacity: 0.35;
+    stroke-width: 9px;
+  }
+}
+
+/* Lignes de tableau : apparition en cascade au premier rendu. */
+.tableau tbody tr,
+[data-slot="table-body"] tr {
+  animation: ligne-entree 360ms var(--ease-sortie) both;
+  animation-delay: calc(min(var(--i, 0), 14) * 28ms);
+}
+
+@keyframes ligne-entree {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
 }
 
 .coque-lien[aria-current="page"] svg {
@@ -730,13 +815,14 @@
 
 /* Changement d'onglet : un fondu court, rien de plus. */
 .page-entree {
-  animation: page-entree 220ms var(--ease-sortie) both;
+  animation: page-entree 280ms var(--ease-sortie) both;
 }
 
 @keyframes page-entree {
   from {
     opacity: 0;
-    transform: translateY(4px);
+    transform: translateY(6px);
+    filter: blur(3px);
   }
   to {
     opacity: 1;

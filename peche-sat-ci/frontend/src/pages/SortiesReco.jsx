@@ -285,12 +285,13 @@ export default function SortiesReco() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {visibleZones.map((zone) => {
+                {visibleZones.map((zone, i) => {
                   const etat = resultats[zone.cle] || {};
                   const s = etat.score;
                   return (
                     <TableRow
                       key={zone.cle}
+                      style={{ "--i": i }}
                       onClick={() => s && setDetailCle(zone.cle)}
                       data-state={detailCle === zone.cle ? "selected" : undefined}
                       className={s ? "cursor-pointer" : undefined}
