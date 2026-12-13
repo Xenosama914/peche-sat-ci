@@ -46,6 +46,12 @@ services:
         sync: false
       - key: ORIGINES_AUTORISEES   # l'adresse du site (plusieurs : séparées par des virgules)
         sync: false
+      # Site de démonstration : à chaque démarrage, la base est remise sur un
+      # jeu de données fictif fixe (24 pêcheurs, 30 jours d'alertes), voir
+      # backend/app/demo.py. Les demandes d'inscription ne sont jamais touchées.
+      # Retirer cette variable le jour où une vraie coopérative utilise le service.
+      - key: DONNEES_DEMO
+        value: "1"
 
   # Les sites statiques sont gratuits par nature chez Render : ils ne prennent
   # pas de champ `plan`, en indiquer un fait échouer la lecture du fichier.

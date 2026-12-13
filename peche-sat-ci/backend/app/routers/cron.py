@@ -24,6 +24,7 @@ from fastapi import APIRouter, Depends, Header, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app import zones
+from app.demo import est_numero_demo
 from app.config import CRON_SECRET
 from app.database import get_db
 from app.gee_service import calculer_score
@@ -155,7 +156,10 @@ def envoi_matinal(
                 total_envoyes += 1
                 continue
 
-            if canal == "voix":
+            if est_numero_demo(pecheur.telephone):
+                # Pecheur fictif du jeu de demonstration : aucun envoi reel.
+                statut = "simulation"
+            elif canal == "voix":
                 resultat = envoyer_voix(pecheur.telephone, texte)
                 statut = f"voix:{resultat['statut']}"
             else:

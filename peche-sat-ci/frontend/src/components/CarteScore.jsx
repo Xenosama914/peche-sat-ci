@@ -84,12 +84,22 @@ export default function CarteScore({
       <div style={{ height: hauteur }} className="w-full">
         <MapContainer center={CENTRE} zoom={7} className="h-full w-full">
           <FondCotier />
+          {/* Fonds Esri « Canvas », servis sans clé d'API. CARTO (dark_all)
+              exige désormais une clé et affichait « API key required ». */}
           {theme === "dark" ? (
-            <TileLayer
-              attribution='&copy; <a href="https://carto.com/">CARTO</a>'
-              url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"
-              maxZoom={16}
-            />
+            <>
+              <TileLayer
+                key="sombre-base"
+                attribution='Tiles &copy; <a href="https://www.esri.com">Esri</a>'
+                url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+                maxZoom={16}
+              />
+              <TileLayer
+                key="sombre-ref"
+                url="https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}"
+                maxZoom={16}
+              />
+            </>
           ) : (
             <>
               <TileLayer

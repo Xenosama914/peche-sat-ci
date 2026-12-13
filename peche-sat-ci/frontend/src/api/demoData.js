@@ -281,7 +281,7 @@ export const DEMO_PECHEURS = [
   {
     id: 1,
     nom: "Kouassi Yao",
-    telephone: "+225 07 48 12 90 11",
+    telephone: "+225 07 •• •• 90 11",
     type_pirogue: "Pirogue motorisée",
     zone_rattachement: "Jacqueville",
     statut: "actif",
@@ -290,7 +290,7 @@ export const DEMO_PECHEURS = [
   {
     id: 2,
     nom: "Aka Bamba",
-    telephone: "+225 05 64 23 18 45",
+    telephone: "+225 05 •• •• 18 45",
     type_pirogue: "Pirogue à rames",
     zone_rattachement: "Abidjan - Vridi / Treichville",
     statut: "actif",
@@ -299,7 +299,7 @@ export const DEMO_PECHEURS = [
   {
     id: 3,
     nom: "N'Guessan Konan",
-    telephone: "+225 01 42 77 30 09",
+    telephone: "+225 01 •• •• 30 09",
     type_pirogue: "Pirogue motorisée",
     zone_rattachement: "San Pédro",
     statut: "actif",
@@ -308,7 +308,7 @@ export const DEMO_PECHEURS = [
   {
     id: 4,
     nom: "Gnagnegné Brou",
-    telephone: "+225 07 89 15 44 20",
+    telephone: "+225 07 •• •• 44 20",
     type_pirogue: "Pirogue mixte",
     zone_rattachement: "Grand-Bassam",
     statut: "actif",
@@ -326,6 +326,13 @@ export const DEMO_CONFIANCE = [
   { cle: "assinie", indice_confiance: 69, retours: 8 },
 ];
 
+const jourIso = (joursAvant) => {
+  const d = new Date();
+  d.setUTCDate(d.getUTCDate() - joursAvant);
+  return d.toISOString().slice(0, 10);
+};
+const matin = (secondes) => `${jourIso(0)}T03:30:${String(secondes).padStart(2, "0")}Z`;
+
 export const DEMO_DASHBOARD = {
   cooperative: "Coopérative Pêche Artisanale Abidjan",
   pecheurs_actifs: 42,
@@ -338,15 +345,10 @@ export const DEMO_DASHBOARD = {
     { decision: "ATTENDEZ", total: 106 },
     { decision: "EVITEZ", total: 56 },
   ],
+  // Dates recalculées à partir d'aujourd'hui : la démo ne paraît jamais périmée.
   alertes_par_jour_14j: [
-    { jour: "2026-09-01", partez: 18, attendez: 8, evitez: 4 },
-    { jour: "2026-09-02", partez: 20, attendez: 6, evitez: 3 },
-    { jour: "2026-09-03", partez: 14, attendez: 11, evitez: 5 },
-    { jour: "2026-09-04", partez: 12, attendez: 9, evitez: 9 },
-    { jour: "2026-09-05", partez: 22, attendez: 5, evitez: 2 },
-    { jour: "2026-09-06", partez: 24, attendez: 4, evitez: 2 },
-    { jour: "2026-09-07", partez: 19, attendez: 8, evitez: 3 },
-  ],
+    [18, 8, 4], [20, 6, 3], [14, 11, 5], [12, 9, 9], [22, 5, 2], [24, 4, 2], [19, 8, 3],
+  ].map(([partez, attendez, evitez], i) => ({ jour: jourIso(6 - i), partez, attendez, evitez })),
   dernieres_alertes: [
     {
       id: 101,
@@ -354,7 +356,7 @@ export const DEMO_DASHBOARD = {
       decision: "PARTEZ",
       score: 82,
       statut_sms: "envoye",
-      date_envoi: "2026-09-11T03:30:12Z",
+      date_envoi: matin(12),
     },
     {
       id: 102,
@@ -362,7 +364,7 @@ export const DEMO_DASHBOARD = {
       decision: "PARTEZ",
       score: 76,
       statut_sms: "envoye",
-      date_envoi: "2026-09-11T03:30:18Z",
+      date_envoi: matin(18),
     },
     {
       id: 103,
@@ -370,7 +372,7 @@ export const DEMO_DASHBOARD = {
       decision: "EVITEZ",
       score: 29,
       statut_sms: "simule",
-      date_envoi: "2026-09-11T03:30:24Z",
+      date_envoi: matin(24),
     },
   ],
 };

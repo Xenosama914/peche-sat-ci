@@ -8,7 +8,8 @@ from fastapi.responses import JSONResponse
 from sqlalchemy import text
 
 from app.config import ORIGINES_AUTORISEES
-from app.database import Base, engine
+from app import demo
+from app.database import Base, SessionLocal, engine
 from app.gee_service import init_gee
 from app.routers import (
     apercu,
@@ -41,6 +42,18 @@ async def lifespan(app: FastAPI):
                 "ADD COLUMN IF NOT EXISTS zone_validee VARCHAR"
             )
         )
+
+    # Site de demonstration : base remise dans un etat propre et credible a
+    # chaque demarrage (voir app/demo.py). Sans DONNEES_DEMO, rien n'est touche.
+    if demo.actif():
+        db = SessionLocal()
+        try:
+            demo.reinitialiser(db)
+        except Exception:
+            db.rollback()
+            logging.getLogger("peche-sat").exception("Echec du chargement des donnees de demonstration")
+        finally:
+            db.close()
 
     init_gee()
     yield
