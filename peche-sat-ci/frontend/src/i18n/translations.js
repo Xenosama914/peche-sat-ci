@@ -215,6 +215,10 @@ export const TRANSLATIONS = {
       sentSandbox: "Simulation (mode bac à sable)",
       sentMeta: "ID {id}, coût {cost}",
     },
+    demoBanner: {
+      title: "Données de démonstration",
+      body: "les pêcheurs, numéros et historiques d'alertes affichés ici sont fictifs, créés pour présenter le service.",
+    },
     coop: {
       loginEyebrow: "Espace coopérative",
       loginVisualCaption: "Un mot avant de sortir : PARTEZ, ATTENDEZ ou ÉVITEZ.",
@@ -506,6 +510,10 @@ export const TRANSLATIONS = {
       sentLive: "Alert sent",
       sentSandbox: "Simulated (sandbox mode)",
       sentMeta: "ID {id}, cost {cost}",
+    },
+    demoBanner: {
+      title: "Demo data",
+      body: "the fishermen, phone numbers and alert history shown here are fictitious, created to showcase the service.",
     },
     coop: {
       loginEyebrow: "Cooperative Portal",
