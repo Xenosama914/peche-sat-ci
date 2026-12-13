@@ -82,7 +82,7 @@ function FormulaireConnexion({ onConnecte }) {
     <div className="mx-auto grid max-w-5xl overflow-hidden rounded-2xl border border-border bg-card shadow-[var(--ombre-haute)] md:grid-cols-[1.1fr_1fr]">
       <figure className="relative min-h-[13rem] md:min-h-[32rem]">
         <img
-          src="/visuels/pirogue-aube.webp"
+          src={`${import.meta.env.BASE_URL}visuels/pirogue-aube.webp`}
           alt=""
           className="absolute inset-0 size-full object-cover object-[60%_center]"
         />
